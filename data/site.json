@@ -2,18 +2,11 @@
   "site": "https://believeland-tw.pages.dev",
   "brand": "相信土地",
   "brand_en": "BELIEVE LAND",
-  "tagline": "農地開發潛力平台",
-  "broker_name": "相信地產有限公司",
-  "broker_license": "中市仲商證字第E0578號",
-  "company_address": "台中市西屯區河南路二段1號2樓",
-  "agent_license": "(104)高市字第01121號",
-  "contact_name": "林湧泉",
-  "sales_license": "105登字第300690",
-  "phone": "0919-894668",
-  "line_id": "",
-  "email": "",
+  "tagline": "區段徵收從業人員協作平台",
   "form_endpoint": "https://script.google.com/macros/s/AKfycbzRerVFONrzSWx6N_pIJ1AmlfqcZ6EVQH4HFsORVkHjxopaFs5vNY760OLIPX2XAwRFqw/exec",
-  "agent_name": "林柏毅",
   "gsc_verify": "",
-  "bing_verify": ""
+  "bing_verify": "",
+  "operator": "相信土地平台",
+  "operator_person": "林湧泉",
+  "operator_contact": "/submit/?type=聯絡平台"
 }

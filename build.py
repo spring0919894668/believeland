@@ -244,7 +244,7 @@ EXTRA_CSS = """
 .chart{margin:0;max-width:760px}.charts2{align-items:start}.chart svg{display:block;width:100%;height:auto;color:var(--ink)}.chart figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .charts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:16px}
 #pmap{height:480px;border-radius:16px;border:1px solid var(--line);z-index:0}.fn{padding:8px 0;border-bottom:1px solid var(--line)}.fn .dot{margin-right:6px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .seg input{min-height:auto}
 .tldr{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--field);border-radius:12px;padding:14px 18px;margin:18px 0;max-width:46em}.tldr ul{margin:6px 0 0;padding-left:1.2em}.tldr li{margin:5px 0}
@@ -261,32 +261,22 @@ EXTRA_CSS += IG.CSS + '''
 .cols>div>h2{margin-top:28px}.locator{max-width:340px;margin:0}.ev7 li{grid-template-columns:44px 1fr;align-items:start}.ev7 .small{display:block;margin-top:4px}.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.sc-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sc-top>div b{display:block;font-size:34px;font-weight:900;line-height:1}.sc-q{padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;font-size:14px}.t-post{background:var(--post)}.t-mid{background:var(--mid)}.t-pre{background:var(--pre)}.t-acc{background:var(--acc)}.sct td{vertical-align:middle}.pblock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.pblock h2{margin-top:0}.sc-top b small{font-size:13px;font-weight:400}.ptab td.n,.ptab th{white-space:nowrap}.t-gray{background:#8a948c}.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}@media(max-width:640px){.sct td:nth-child(3),.sct th:nth-child(3){display:none}.sct td:first-child{white-space:nowrap}}.sbar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line)}.sbar i{display:block;height:100%;border-radius:4px}.rangefig img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;border:1px solid var(--line)}.ucard{display:flex;flex-direction:column;gap:8px}.ucard h3{margin:2px 0 0}.ucard>.tag{align-self:flex-start}.ucard .who{border-top:1px dashed var(--line);padding-top:8px;font-size:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs a{flex:1 1 220px;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}.tabs a.on{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}.tabs b{display:block;font-size:17px}.fsec{grid-column:1/-1;font-size:16px;font-weight:900;margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}.colhead{grid-template-columns:minmax(0,1fr) 340px}@media(max-width:860px){.colhead{grid-template-columns:minmax(0,1fr)}}
 '''
 GSC = (f'<meta name="google-site-verification" content="{e(CFG["gsc_verify"])}">\n' if CFG.get('gsc_verify') else '') + (f'<meta name="msvalidate.01" content="{e(CFG["bing_verify"])}">\n' if CFG.get('bing_verify') else '')
-NAV = [('/', '全台動態儀表板'), ('/projects/', '開發案總覽'), ('/column/', '相信土地專欄'), ('/listings/', '在售農地'), ('/guide/', '投資指南'), ('/submit/', '我要刊登')]
+NAV = [('/', '開發動態'), ('/projects/', '開發案總覽'), ('/column/', '專欄'), ('/listings/', '物件與客需'), ('/guide/', '指南'), ('/partners/', '夥伴計畫'), ('/submit/', '刊登')]
 LOGO = '<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#e8d36a"/><g fill="none" stroke="#1d4a33" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 8.5V27" stroke-width="3.4"/><path d="M10.5 9H16.6a4.1 4.1 0 0 1 0 8.2H10.5" stroke-width="3"/><path d="M10.5 17.2H17.6a4.9 4.9 0 0 1 0 9.8" stroke-width="3"/><path d="M10.5 27H28.5" stroke-width="3.4"/></g><path d="M26 12.2a3.4 3.4 0 0 1 3.4 3.4c0 2.6-3.4 6.2-3.4 6.2s-3.4-3.6-3.4-6.2a3.4 3.4 0 0 1 3.4-3.4z" fill="#d4502a"/><circle cx="26" cy="15.6" r="1.2" fill="#e8d36a"/></svg>'
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><rect x="1" y="1" width="34" height="34" rx="8" fill="#1d4a33"/><g fill="none" stroke="#e8d36a" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 8.5V27" stroke-width="3.4"/><path d="M10.5 9H16.6a4.1 4.1 0 0 1 0 8.2H10.5" stroke-width="3"/><path d="M10.5 17.2H17.6a4.9 4.9 0 0 1 0 9.8" stroke-width="3"/><path d="M10.5 27H28.5" stroke-width="3.4"/></g><path d="M26 12.2a3.4 3.4 0 0 1 3.4 3.4c0 2.6-3.4 6.2-3.4 6.2s-3.4-3.6-3.4-6.2a3.4 3.4 0 0 1 3.4-3.4z" fill="#d4502a"/><circle cx="26" cy="15.6" r="1.2" fill="#1d4a33"/></svg>'
 
 
 def broker_line():
-    s = f"經紀業：{e(CFG.get('broker_name') or '')}"
-    if CFG.get('broker_license'): s += f"（{e(CFG['broker_license'])}）"
-    if CFG.get('company_address'): s += f"<br>地址：{e(CFG['company_address'])}"
-    if CFG.get('agent_license'): s += f"<br>不動產經紀人：{e(CFG.get('agent_name', ''))}（證書 {e(CFG['agent_license'])}）"
-    return s
+    return (f"{e(BRAND)}為全台區段徵收與土地開發的資訊整理及從業人員協作平台，<b>本身不經營不動產仲介或代銷業務</b>，不收取、不分配任何服務報酬。"
+            "物件與客需由登錄夥伴及其所屬經紀業刊登並負責。")
 
 
 def contact_html():
-    out = []
-    if CFG.get('contact_name'):
-        lic = f"（營業員 {e(CFG['sales_license'])}）" if CFG.get('sales_license') else ''
-        out.append(f"<li>聯絡人：{e(CFG['contact_name'])}{lic}</li>")
-    if CFG.get('phone'): out.append(f"<li>電話：<a href=\"tel:{e(CFG['phone'].replace('-', ''))}\">{e(CFG['phone'])}</a></li>")
-    if CFG.get('line_id'): out.append(f"<li>LINE：{e(CFG['line_id'])}</li>")
-    if CFG.get('email'): out.append(f"<li>Email：{e(CFG['email'])}</li>")
-    return ''.join(out)
+    return f'<li><a href="{e(CFG.get("operator_contact", "/submit/"))}">聯絡平台</a>・<a href="/legal/">平台規範與隱私權告知</a></li>'
 
 
 def site_header(active):
-    call = f'<a class="btn" style="min-height:40px;background:var(--rice);color:#1b2a12;border:0;flex:none" href="tel:{e(CFG["phone"].replace("-", ""))}">來電 {e(CFG["phone"])}</a>' if CFG.get('phone') else ''
+    call = '<a class="btn" style="min-height:40px;background:var(--rice);color:#1b2a12;border:0;flex:none" href="/partners/#join">夥伴登錄</a>'
     nav = ''.join(f'<a href="{h}"{" class=on" if h == active else ""}>{t}</a>' for h, t in NAV)
     return (f'<header><div class="bar"><a class="logo" href="/">{LOGO}<span><b>{e(BRAND)}</b><small>{e(CFG.get("brand_en", ""))}・{e(CFG.get("tagline", ""))}</small></span></a>'
             f'<nav aria-label="主選單">{nav}</nav>{call}</div></header>')
@@ -330,11 +320,11 @@ def page(path, title, desc, body, jsonld=None, active='/', robots='index,follow'
 {body}
 </main>
 <footer class="band foot" style="background:var(--field);color:var(--fieldInk);font-size:14px"><div class="wrap fgrid">
-<div><b style="font-size:17px">{e(BRAND)}｜{e(CFG.get('tagline', ''))}</b><p>整理全台區段徵收、特定區、新訂擴大都市計畫與產業園區進度，協助投資人評估農地的未來發展潛力。</p><p>{broker_line()}</p><ul>{contact_html()}</ul></div>
+<div><b style="font-size:17px">{e(BRAND)}｜{e(CFG.get('tagline', ''))}</b><p>給各縣市經營區段徵收前、中、後期的土地開發與仲介從業人員：開發案情報、行情、物件與客需配對，一個平台。</p><p>{broker_line()}</p><ul>{contact_html()}</ul></div>
 <div><b>依區域</b><ul>{''.join(f'<li><a href="/county/{CSLUG[c]}/">{e(c)}農地開發案</a></li>' for c in COUNTIES[:10])}</ul></div>
 <div><b>&nbsp;</b><ul>{''.join(f'<li><a href="/county/{CSLUG[c]}/">{e(c)}農地開發案</a></li>' for c in COUNTIES[10:])}</ul></div>
-<div><b>投資指南</b><ul><li><a href="/guide/expropriation/">區段徵收與重劃差在哪</a></li><li><a href="/guide/risk/">投資風險與長期佈局</a></li><li><a href="/guide/tax/">農地稅負一張圖</a></li><li><a href="/guide/family-office/">家族辦公室與資產傳承</a></li><li><a href="/about/">關於與免責聲明</a></li></ul></div>
-</div><p class="wrap note" style="color:var(--fieldInk);opacity:.8;margin-top:18px">本網站提供資訊整理與試算，非投資建議；開發案資訊以政府公告為準。新聞資料更新於 {e(NEWS_AT)}。</p></footer>
+<div><b>指南與規範</b><ul><li><a href="/guide/expropriation/">區段徵收與重劃差在哪</a></li><li><a href="/guide/risk/">開發潛力評估</a></li><li><a href="/guide/prices/">各開發區農地行情</a></li><li><a href="/guide/tax/">農地稅負一張圖</a></li><li><a href="/partners/">夥伴計畫與積分規則</a></li><li><a href="/legal/">平台規範與隱私權告知</a></li><li><a href="/about/">關於與免責聲明</a></li></ul></div>
+</div><p class="wrap note" style="color:var(--fieldInk);opacity:.8;margin-top:18px">本網站提供資訊整理與試算，非投資建議；開發案資訊以政府公告為準。物件與客需由刊登人負責，平台不參與交易。新聞資料更新於 {e(NEWS_AT)}。</p></footer>
 </body>
 </html>"""
 
@@ -358,7 +348,7 @@ def hero(cb, eyebrow, title, lede, kpis=None):
     return f'{cb}<p class="eyebrow">{eyebrow}</p><h1>{e(title)}</h1><p class="lede muted">{e(lede)}</p>{k}'
 
 
-def cta(title, sub, href, btn='填寫委託表單'):
+def cta(title, sub, href, btn='前往'):
     return f'<div class="ctab"><div><h3>{e(title)}</h3><p>{e(sub)}</p></div><a class="btn" style="background:var(--rice);color:#1b2a12;border:0" href="{href}">{e(btn)} →</a></div>'
 
 
@@ -434,13 +424,8 @@ def crumbs(items):
     return f'<div class="crumb" role="navigation" aria-label="導覽路徑">{html_}</div>', ld
 
 
-ORG = {'@context': 'https://schema.org', '@type': 'RealEstateAgent', 'name': f"{BRAND}｜{CFG.get('broker_name', '')}",
-       'url': SITE + '/', 'areaServed': '台灣', 'description': '全台區段徵收與農地開發潛力資訊平台'}
-if CFG.get('phone'): ORG['telephone'] = CFG['phone']
-if CFG.get('company_address'): ORG['address'] = {'@type': 'PostalAddress', 'streetAddress': CFG['company_address'], 'addressRegion': '臺中市', 'addressCountry': 'TW'}
-if CFG.get('contact_name'): ORG['employee'] = {'@type': 'Person', 'name': CFG['contact_name'], 'telephone': CFG.get('phone', '')}
-ORG['legalName'] = CFG.get('broker_name', '')
-if CFG.get('email'): ORG['email'] = CFG['email']
+ORG = {'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'url': SITE + '/', 'areaServed': '台灣',
+       'description': '全台區段徵收與土地開發資訊整理及從業人員協作平台'}
 
 PAGES = []  # (path, lastmod, priority)
 OGQ = {}  # slug -> (title, sub, color)
@@ -615,10 +600,10 @@ top = sorted(P, key=lambda p: pot(p)['pri'], reverse=True)[:6]
 home = f"""
 <section class="band"><div class="wrap hero">
 <div>
-<p class="small" style="font-weight:700;color:var(--field);margin:0 0 8px">會變成建地的農地，先看它離哪個開發案多近</p>
-<h1>全台農地開發動態儀表板</h1>
-<p class="lead">{BRAND}整理全台 {len(P)} 個規劃中、辦理中與已完成的區段徵收、特定區、新訂擴大都市計畫與產業園區，每月更新最新報導，幫助投資人找出基期低、發展性高的農地。</p>
-<div class="chips" style="margin-top:20px"><a class="btn pri" href="/projects/">看全部開發案 →</a><a class="btn" href="#dash">看最新動態 ↓</a><a class="btn" href="/tools/#report">潛力報告試算</a><a class="btn" href="/submit/">委託刊登農地</a></div>
+<p class="small" style="font-weight:700;color:var(--field);margin:0 0 8px">給經營區段徵收前、中、後期的土地開發與仲介從業人員</p>
+<h1>全台區段徵收開發動態與從業人員協作平台</h1>
+<p class="lead">{BRAND}整理全台 {len(P)} 個規劃中、辦理中與已完成的區段徵收、特定區、新訂擴大都市計畫與產業園區，附政府出處、實價登錄行情與可行性風險評分，每月更新。各縣市夥伴在這裡刊登物件、登錄客需、互相配對，累積積分換取曝光。</p>
+<div class="chips" style="margin-top:20px"><a class="btn pri" href="/projects/">看全部開發案 →</a><a class="btn" href="#dash">看最新動態 ↓</a><a class="btn acc" href="/partners/">加入夥伴計畫</a><a class="btn" href="/listings/">物件與客需</a></div>
 <div class="stats"><div><b>{counts['pre']}</b><span>開發前案件</span></div><div><b>{counts['mid']}</b><span>開發中案件</span></div><div><b>{counts['post']}</b><span>開發後案件</span></div><div><b>{len(COUNTIES)}</b><span>涵蓋縣市</span></div></div>
 </div>
 <div class="mapbox">{map_svg(P)}{legend()}</div>
@@ -653,8 +638,8 @@ home = f"""
 <script>{{const st={{r:'',s:''}};const f=()=>document.querySelectorAll('#dT tbody tr').forEach(t=>t.hidden=!((!st.r||t.dataset.r===st.r)&&(!st.s||t.dataset.s===st.s)));
 for(const [id,k] of [['fR','r'],['fS','s']])document.getElementById(id).addEventListener('click',ev=>{{const b=ev.target.closest('[data-v]');if(!b)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));f()}})}}</script>
 """
-write('/', page('/', f'全台農地開發動態儀表板：區段徵收、特定區進度與最新消息｜{BRAND}',
-                f'整理全台 {len(P)} 個區段徵收、特定區與產業園區開發案的進度與每月最新報導，依北中南東區篩選，找出基期低、發展性高的農地投資機會。',
+write('/', page('/', f'全台區段徵收開發動態與從業人員協作平台：進度、行情、物件與客需配對｜{BRAND}',
+                f'給各縣市經營區段徵收與土地開發的經紀人、營業員與開發業者：全台 {len(P)} 個開發案進度、政府出處、實價登錄行情，以及夥伴物件、客需配對與積分機制。',
                 home, [ORG, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': BRAND, 'url': SITE + '/'}], og=og('home', '全台農地開發動態儀表板', f'{len(P)} 個區段徵收・特定區進度，每月更新')), prio='1.0')
 
 # ===== 開發案總覽 =====
@@ -704,13 +689,18 @@ for c in COUNTIES:
             + chart_progress(sorted(cp, key=lambda p: -p['step']), f'{c}開發案進度圖', f'圖：{c}{len(cp)}個開發案的七步驟進度，顏色代表開發前、開發中與開發後。')
             + chart_scatter(P, f'{c}開發案價格基期與發展性', f'圖：{c}開發案（深色、標名稱）在全台價格基期與發展性矩陣中的位置。', focus=[p['id'] for p in cp])
             + '</div>'
-            + cta(f'想在{c}找有開發潛力的農地？', '告訴我們預算與需求，或委託刊登您的農地。', f'/submit/?county={quote(c)}')
+            + cta(f'您在{c}經營土地開發或仲介？', '登錄成為在地夥伴：刊登物件、登錄客需、與其他縣市同業配對，累積積分換取曝光。', '/partners/#join', '加入夥伴計畫')
             + related([(f'/column/{p["id"]}/', COL[p['id']]['t'], p['name']) for p in cp if p['id'] in COL][:3] + [('/guide/risk/', '開發潛力評估指南', '7 要點・進場時機・可行性風險評分')], f'{c}相關專欄與指南')
             + '</div></section>')
     write(f'/county/{CSLUG[c]}/', page(f'/county/{CSLUG[c]}/', f'{c}區段徵收與農地開發案進度（{len(cp)} 案）｜{BRAND}',
                                       f'{c}{len(cp)}個區段徵收、特定區與產業園區開發案的最新進度、階段與報導：{names}。附七步驟進度圖、基期與發展性圖表。', body, [cld], active='/projects/', og=og('county-' + CSLUG[c], f'{c}農地開發案', f'{len(cp)} 案・開發前 {cnt["pre"]}・開發中 {cnt["mid"]}・開發後 {cnt["post"]}')), prio='0.8')
 
 # ===== 開發案頁 =====
+NEARJS = '<script>(()=>{const EP=' + json.dumps(CFG.get('form_endpoint', '')) + r''';const B=document.getElementById('pnear');if(!B||!EP)return;const id=B.dataset.p,c=B.dataset.c;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+fetch(EP+'?action=listings').then(r=>r.json()).then(d=>{const xs=(d.items||[]).filter(l=>l.project===id).slice(0,4);B.querySelector('.pn-l').innerHTML=xs.map(l=>`<p style="margin:6px 0"><a href="/listings/#${esc(l.id)}">${esc(l.title)}</a><br><span class="small muted">${esc(l.town)}・${l.area?esc(l.area)+' 坪・':''}${esc(l.company||l.role)}</span></p>`).join('')||'<p class="muted small">目前沒有夥伴刊登本案周邊物件。</p>'}).catch(()=>{});
+fetch(EP+'?action=partners').then(r=>r.json()).then(d=>{const xs=(d.items||[]).filter(w=>String(w.counties||'').includes(c)).sort((a,b)=>(String(b.projects||'').includes(id)-String(a.projects||'').includes(id))||b.total-a.total).slice(0,3);B.querySelector('.pn-p').innerHTML=xs.map(w=>`<p style="margin:6px 0"><a href="/partners/#${esc(w.pid)}"><b>${esc(w.name)}</b></a> <span class="tag" style="background:var(--field)">${esc(w.level)}</span><br><span class="small muted">${esc(w.company)}・${esc(w.stages)}</span></p>`).join('')||'<p class="muted small">還沒有本縣市的已核對夥伴。</p>'}).catch(()=>{})})()</script>'''
+
 for p in P:
     s = stage_of(p['step'])
     pt = pot(p)
@@ -756,7 +746,7 @@ for p in P:
 <p class="note">新聞每月 1 日自動更新；新聞來源：<a href="{e(safe_url(p['src']))}" target="_blank" rel="nofollow noopener noreferrer">{e(p['srcN'])}</a></p>
 </div><div>
 <div class="card"><h3>相信土地評分</h3>{IG.ig_gauges(p['name'], pt['dev'], pt['base'], pt['pri'])}<p style="margin:10px 0 4px"><b>{quad}</b></p><p class="muted small" style="margin:0">{e(pt['why'])}</p><p class="note">分數為平台初步判斷，請以實價登錄校正。<a href="/guide/risk/">評估方法</a></p></div>
-<div class="card" style="margin-top:16px"><h3>周邊 5 公里在售農地</h3>{near_html}<div class="chips" style="margin-top:10px"><a class="btn acc" href="/submit/?project={p['id']}&county={quote(p['county'])}">委託刊登 / 我想找地</a></div></div>
+<div class="card" style="margin-top:16px" id="pnear" data-p="{p['id']}" data-c="{e(p['county'])}"><h3>本案夥伴物件</h3><div class="pn-l"><p class="muted small">載入中…</p></div><h3 style="margin-top:14px">{e(p['county'])}在地夥伴</h3><div class="pn-p"><p class="muted small">載入中…</p></div><div class="chips" style="margin-top:10px"><a class="btn acc" href="/submit/?project={p['id']}&county={quote(p['county'])}#self">刊登本案物件</a><a class="btn" href="/partners/#join">成為在地夥伴</a></div></div>
 {f'<div class="card" style="margin-top:16px"><h3>{e(p["county"])}其他開發案</h3>' + ''.join(f'<p style="margin:6px 0"><a href="/project/{q["id"]}/">{e(q["name"])}</a> <span class="small muted">{STAGE[stage_of(q["step"])]}</span></p>' for q in same) + '</div>' if same else ''}
 </div></div></div></section>
 <section class="band" style="background:var(--soft)"><div class="wrap">
@@ -769,7 +759,7 @@ for p in P:
 <li><a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">國土測繪圖資服務雲</a>（內政部國土測繪中心）</li>
 <li><a href="https://nsp.tcd.gov.tw/tcdgis/" target="_blank" rel="noopener">國土規劃地理資訊圖台</a>：國土功能分區與環境敏感地區</li></ul></div></div>
 {related(([(f'/column/{p["id"]}/', COL[p['id']]['t'], '相信土地專欄')] if p['id'] in COL else []) + [('/guide/expropriation/', '區段徵收七步驟與三種開發方式', '圖解領回比例'), ('/guide/risk/', '開發潛力評估指南', '7 要點・進場時機・可行性風險評分')])}
-</div></section>"""
+</div></section>{NEARJS}"""
     desc = f'{p["name"]}（{p["county"]}{p["town"]}）最新進度：{STEPS[p["step"]]}。{p["facts"][0]}。附每月相關新聞、風險提示與周邊農地投資觀點。'
     ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': p['name'], 'description': desc, 'url': f'{SITE}/project/{p["id"]}/',
           'dateModified': (NEWS.get(p['id'], {}).get('updatedAt') or NEWS_AT or TODAY),
@@ -817,7 +807,7 @@ def column_page(p, c):
 <h2>資料來源</h2>
 <h3 style="font-size:17px">政府出處</h3><ul class="small">{gov or '<li>整理中</li>'}</ul>
 {f'<h3 style="font-size:17px">新聞報導</h3><ul class="small">{nws}</ul>' if nws else ''}
-{cta(f'想找{p["name"]}周邊的農地？', '委託刊登或告訴我們預算，由相信土地協助評估。', f'/submit/?project={p["id"]}&county={quote(p["county"])}')}
+{cta(f'您經營{p["name"]}周邊的土地？', '刊登物件或登錄客需，讓其他縣市的同業找到您。', f'/submit/?project={p["id"]}&county={quote(p["county"])}#self', '刊登物件')}
 {related([(f'/column/{q["id"]}/', COL[q['id']]['t'], q['name']) for q in same[:3]] + [(f'/project/{p["id"]}/', f'{p["name"]}進度與地圖', '七步驟進度圖・政府分區地圖・最新新聞')], f'{p["county"]}其他專欄')}
 <p class="byline">本文由{e(BRAND)}依政府公開資料與新聞報導整理撰寫，內容以撰寫時點為準，非投資建議；範圍、分區與時程請以主管機關公告為準。{broker_line()}</p>
 </div></section>"""
@@ -1120,105 +1110,112 @@ article('/guide/family-office/', '家族辦公室與資產傳承：高資產客�
         [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FO_FAQ]}],
         tldr=['農地在傳承配置裡同時扮演三個角色：<b>稅負緩衝</b>（農用可扣除遺產、贈與）、<b>長期增值</b>（區段徵收、特定區變更）、<b>實物保值</b>。三者的條件互相衝突，順序排錯就會失去優惠。', '關鍵分界線是「是否仍為農業用地並作農業使用」。變更為建地前，用農用優惠傳承；變更後，改用抵價地減徵、分年贈與與遺囑安排。', '持有主體以<b>自然人</b>為主：私法人原則上不得承受耕地，賣給公司也會同時失去土增稅與房地合一的免稅。', '每一次免稅傳承都帶著 <b>5 年列管</b>。家族要排的不是「給誰」，而是「什麼時候、在什麼狀態下給誰」。'])
 
-# ===== 在售農地 =====
-ULIST = []
-if CFG.get('form_endpoint'):
-    try:
-        import urllib.request
-        with urllib.request.urlopen(CFG['form_endpoint'] + '?action=listings', timeout=20) as r:
-            ULIST = (json.loads(r.read().decode('utf-8')) or {}).get('items', [])[:200]
-    except Exception as ex:
-        print('自行刊登資料讀取失敗（改由瀏覽器載入）：', ex)
-LDISC = '本區物件由刊登人自行提供並自負責任，相信土地僅提供刊登版位，未查證物件、價格、產權與刊登人資格，不負資訊正確性之責；交易前請自行查證謄本、地籍圖、使用分區與刊登人證照，並透過合法經紀業或地政士辦理。'
-ROLE_C = {'不動產經紀人': 'var(--field)', '不動產營業員': 'var(--pre)', '地政士': '#7a4bb3', '地主自售': 'var(--post)', '其他': 'var(--mute)'}
-
-
-def ucard(l):
-    g = lambda k: e(l.get(k, '') or '')
-    price = (f'總價 {g("total")} 萬' if l.get('total') else '') + (f'・{g("price")} 萬/坪' if l.get('price') else '')
-    lid = re.sub(r'[^A-Za-z0-9._@-]', '', str(l.get('line', '')))
-    line = f'<a class="btn" style="background:#06c755;color:#fff;border:0" href="https://line.me/R/ti/p/~{quote(lid)}" target="_blank" rel="nofollow noopener">LINE 加好友</a>' if lid else ''
-    ph = re.sub(r'\D', '', str(l.get('phone', '')))
-    cred = '・'.join(x for x in [g('company'), (f'證號 {g("license")}' if l.get('license') else '')] if x)
-    return (f'<article class="pcard ucard" id="{g("id")}"><span class="tag" style="background:{ROLE_C.get(l.get("role"), "var(--mute)")}">{g("role")}</span> '
-            f'<span class="small muted">{g("county")}{g("town")}{("・" + g("zone")) if l.get("zone") else ""}</span>'
-            f'<h3>{g("title")}</h3><p class="small" style="margin:0">{g("kind")}{("・" + g("area") + " 坪") if l.get("area") else ""}{("・" + price) if price else ""}{("・" + g("own")) if l.get("own") else ""}</p>'
-            + (f'<p class="small muted" style="margin:6px 0 0">{g("desc")}</p>' if l.get('desc') else '')
-            + f'<div class="who"><b>刊登人：{g("name")}</b>{("<br><span class=small>" + cred + "</span>") if cred else ""}</div>'
-            f'<div class="chips"><a class="btn acc" href="tel:{ph}">撥打 {g("phone")}</a>{line}</div>'
-            f'<p class="note" style="margin:8px 0 0">刊登日 {g("ts")}・編號 {g("id")}・資訊由刊登人提供，本站未查證。</p></article>')
-
-
-lrows = ''.join(f'<div class="pcard"><span class="tag" style="background:var(--acc)">相信土地委託</span> <span class="small muted">{e(l.get("county"))}{e(l.get("town"))}・{e(l.get("zone"))}</span><h3>{e(l.get("title") or (str(l.get("area")) + " 坪農地"))}</h3><p class="small muted">開價 {e(l.get("price"))} 萬/坪・{e(l.get("own"))}</p><a class="btn" href="/submit/?listing={quote(str(l.get("id", "")))}&county={quote(str(l.get("county", "")))}">我想了解</a></div>' for l in LIST)
-cb, cld = crumbs([('首頁', '/'), ('在售農地', None)])
-fcty = ''.join(f'<button class="chip" data-v="{e(c)}">{e(c)}</button>' for c in sorted({l.get('county') for l in ULIST if l.get('county')}))
-ld_items = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': '在售農地與土地物件', 'numberOfItems': len(ULIST) + len(LIST),
-            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/listings/#{l.get("id")}', 'name': l.get('title', '')} for i, l in enumerate(ULIST[:50])]}
-lbody = (f'<section class="band"><div class="wrap">' + hero(cb, '在售農地・從業人員刊登', '在售農地與土地物件', '相信土地委託物件，以及不動產經紀人、營業員、地政士與地主自行刊登的物件。直接撥打手機或加 LINE 與刊登人聯絡。',
-                                                          [(len(LIST), '相信土地委託'), (len(ULIST), '自行刊登'), ('免費', '從業人員刊登')])
-         + cta('你是不動產從業人員？', '免費自行刊登農地、建地、廠房，買方直接打給你。', '/submit/#self', '我要刊登')
-         + (f'<h2 style="margin-top:32px">相信土地委託物件</h2><div class="pgrid">{lrows}</div>' if LIST else '')
-         + f'<h2 style="margin-top:32px">從業人員自行刊登</h2><div class="risk"><b>免責聲明：</b>{e(LDISC)}</div>'
-         + f'<div class="chips" id="uF" style="margin:14px 0"><button class="chip on" data-v="">全部縣市</button>{fcty}</div>'
-         + f'<div class="pgrid" id="uL">{"".join(ucard(l) for l in ULIST) or "<p class=muted id=uE>目前還沒有自行刊登的物件，歡迎成為第一位刊登者。</p>"}</div>'
-         + '<p class="note" style="margin-top:14px">發現不實或已成交的物件？請透過<a href="/submit/?type=物件詢問">表單</a>回報物件編號，我們會下架處理。</p>'
-         + '</div></section>'
-         + "<script>(()=>{const EP=" + json.dumps(CFG.get('form_endpoint', '')) + r""";const L=document.getElementById('uL'),FB=document.getElementById('uF');let all=[];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RC=""" + json.dumps(ROLE_C, ensure_ascii=False) + r""";
-const card=l=>{const lid=String(l.line||'').replace(/[^A-Za-z0-9._@-]/g,''),ph=String(l.phone||'').replace(/\D/g,'');const pr=[l.total?`總價 ${esc(l.total)} 萬`:'',l.price?`${esc(l.price)} 萬/坪`:''].filter(Boolean).join('・');const cred=[esc(l.company),l.license?'證號 '+esc(l.license):''].filter(Boolean).join('・');
-return `<article class="pcard ucard" id="${esc(l.id)}"><span class="tag" style="background:${RC[l.role]||'var(--mute)'}">${esc(l.role)}</span> <span class="small muted">${esc(l.county)}${esc(l.town)}${l.zone?'・'+esc(l.zone):''}</span><h3>${esc(l.title)}</h3><p class="small" style="margin:0">${esc(l.kind)}${l.area?'・'+esc(l.area)+' 坪':''}${pr?'・'+pr:''}${l.own?'・'+esc(l.own):''}</p>${l.desc?`<p class="small muted" style="margin:6px 0 0">${esc(l.desc)}</p>`:''}<div class="who"><b>刊登人：${esc(l.name)}</b>${cred?'<br><span class=small>'+cred+'</span>':''}</div><div class="chips"><a class="btn acc" href="tel:${ph}">撥打 ${esc(l.phone)}</a>${lid?`<a class="btn" style="background:#06c755;color:#fff;border:0" href="https://line.me/R/ti/p/~${encodeURIComponent(lid)}" target="_blank" rel="nofollow noopener">LINE 加好友</a>`:''}</div><p class="note" style="margin:8px 0 0">刊登日 ${esc(l.ts)}・編號 ${esc(l.id)}・資訊由刊登人提供，本站未查證。</p></article>`};
-let cur='';const draw=()=>{const xs=all.filter(l=>!cur||l.county===cur);L.innerHTML=xs.map(card).join('')||'<p class=muted>目前還沒有自行刊登的物件，歡迎成為第一位刊登者。</p>'};
-FB.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;cur=b.dataset.v;FB.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));if(all.length)draw();else L.querySelectorAll('.ucard').forEach(c=>c.hidden=!!cur&&!c.querySelector('.small.muted').textContent.startsWith(cur))});
-if(EP)fetch(EP+'?action=listings').then(r=>r.json()).then(d=>{if(!d||!d.items)return;all=d.items;const cs=[...new Set(all.map(l=>l.county).filter(Boolean))];FB.innerHTML='<button class="chip on" data-v="">全部縣市</button>'+cs.map(c=>`<button class="chip" data-v="${esc(c)}">${esc(c)}</button>`).join('');cur='';draw();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}).catch(()=>{})})()</script>""")
-write('/listings/', page('/listings/', f'在售農地、建地與廠房物件｜從業人員免費刊登｜{BRAND}', '相信土地委託物件與不動產經紀人、營業員、地政士自行刊登的農地、建地、廠房物件，附刊登人身分、手機與 LINE，直接聯絡刊登人。',
-                         lbody, [cld, ld_items], active='/listings/', og=og('listings', '在售農地與土地物件', '從業人員免費刊登・直接聯絡刊登人')), prio='0.8')
-
-# ===== 委託表單 =====
-LIST_DAYS_TXT = '90 天'
+# ===== 共用：前端工具 =====
+EP = CFG.get('form_endpoint', '')
+JSH = r'''const EP=__EP__;const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(p)=>{const r=await fetch(EP,{method:'POST',body:new URLSearchParams(p)});return r.json()};
+const getj=a=>fetch(EP+'?action='+a).then(r=>r.json()).then(d=>d.items||[]).catch(()=>[]);
+const auth=()=>{try{return JSON.parse(localStorage.getItem('blAuth')||'{}')}catch(e){return{}}};
+const setAuth=(pid,code,keep)=>{try{keep?localStorage.setItem('blAuth',JSON.stringify({pid,code})):localStorage.removeItem('blAuth')}catch(e){}};
+const PN=__PN__;'''.replace('__EP__', json.dumps(EP)).replace('__PN__', json.dumps({p['id']: p['name'] for p in P}, ensure_ascii=False))
+CTY_ALL = ['臺北市', '新北市', '基隆市', '桃園市', '新竹縣', '新竹市', '苗栗縣', '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義縣', '嘉義市', '臺南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '臺東縣', '澎湖縣', '金門縣', '連江縣']
+cty = ''.join(f'<option>{c}</option>' for c in CTY_ALL)
 opts = ''.join(f'<option value="{p["id"]}">{e(p["county"])}｜{e(p["name"])}</option>' for p in P)
-cty = ''.join(f'<option{" selected" if c == "彰化縣" else ""}>{c}</option>' for c in ['臺北市', '新北市', '基隆市', '桃園市', '新竹縣', '新竹市', '苗栗縣', '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義縣', '嘉義市', '臺南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '臺東縣', '澎湖縣', '金門縣', '連江縣'])
-endpoint = CFG.get('form_endpoint', '')
-cb, cld = crumbs([('首頁', '/'), ('我要刊登', None)])
-form = f"""<section class="band"><div class="wrap" style="max-width:920px">{hero(cb, '我要刊登・委託・找地', '我要刊登', '地主與買方可以委託相信土地處理；不動產經紀人、營業員、地政士與地主也可以免費自行刊登，物件直接公開在「在售農地」，買方打你的手機或加你的 LINE。')}
-<nav class="tabs" aria-label="刊登方式"><a href="#ask" data-t="ask" class="on"><b>委託相信土地</b><span class="small muted">賣地、找地、詢問物件，由專人與您聯繫</span></a><a href="#self" data-t="self"><b>從業人員自行刊登</b><span class="small muted">免費上架 {LIST_DAYS_TXT}，公開您的身分、手機與 LINE</span></a></nav>
-<div id="ask" class="pane">
-<form class="card form" id="F" novalidate>
-<div class="full seg" role="radiogroup" aria-label="需求類型"><label><input type="radio" name="type" value="委託刊登" checked> 我要賣地／委託刊登</label><label><input type="radio" name="type" value="我想找地"> 我想買地／找地</label><label><input type="radio" name="type" value="物件詢問"> 詢問物件</label></div>
-<label>您的稱呼<input name="name" required maxlength="30" autocomplete="name"></label>
-<label>聯絡電話<input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></label>
-<label>LINE ID（選填）<input name="line" maxlength="40"></label>
-<label>Email（選填）<input name="email" type="email" maxlength="80" autocomplete="email"></label>
-<label>縣市<select name="county">{cty}</select></label>
-<label>鄉鎮市區<input name="town" maxlength="20" placeholder="例：田中鎮"></label>
-<label class="sell">地段・地號（選填）<input name="section" maxlength="60" placeholder="例：○○段 123 地號"></label>
-<label class="sell">使用分區<select name="zone"><option>不確定</option><option>都市計畫農業區</option><option>一般農業區</option><option>特定農業區</option><option>山坡地保育區</option><option>其他</option></select></label>
-<label>面積（坪，可估）<input name="area" type="number" min="0" step="1"></label>
-<label><span class="sell-t">期望售價（萬元/坪）</span><input name="price" type="number" min="0" step="0.1"></label>
-<label class="sell">產權<select name="own"><option>單獨所有</option><option>持分</option><option>不確定</option></select></label>
-<label class="full">鄰近的開發案（選填）<select name="project"><option value="">— 不指定 —</option>{opts}</select></label>
-<label class="full">補充說明<textarea name="message" maxlength="600" placeholder="現況、臨路、水電、可否建農舍、預算或用途…"></textarea></label>
-<input type="hidden" name="listing"><input type="hidden" name="page">
-<div class="hp" aria-hidden="true"><label>請勿填寫<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="agree" required style="min-height:auto;margin-top:5px"> 我同意{e(CFG.get('broker_name'))}使用以上資料與我聯繫，資料僅用於本次委託與諮詢。</label>
-<div class="full chips"><button class="btn acc" type="submit" id="Fbtn">送出</button></div>
-<div class="full formmsg" id="Fmsg" hidden></div>
-</form></div>
-<div id="self" class="pane" hidden>
-<div class="risk" style="margin-bottom:14px"><b>刊登前請閱讀：</b>自行刊登的物件<b>立即公開</b>於<a href="/listings/">在售農地</a>，並顯示您填寫的<b>刊登人身分、姓名、所屬經紀業或事務所、證照字號、手機與 LINE</b>。資訊由刊登人自行提供並自負法律責任，{e(BRAND)}僅提供刊登版位，不查證、不擔保資訊正確性，也不參與交易。經紀人員刊登請依不動產經紀業管理條例註明所屬經紀業名稱。物件 {LIST_DAYS_TXT}後自動下架；不實、重複或已成交物件，本站得逕行下架。</div>
+LIST_DAYS_TXT = '90 天'
+LEVELS = [('見習夥伴', 0, '登錄即可', '物件同時上架 5 筆；可刊登物件、登錄客需、送出配對'),
+          ('在地夥伴', 300, '約核對身分＋刊登 5 筆完整物件＋2 次配對', '物件 15 筆；名錄標示「在地夥伴」；客需配對通知優先寄送'),
+          ('區域專家', 1000, '持續刊登、配對並有合作成交', '物件 30 筆；開發案頁「在地夥伴」欄優先顯示；可投稿相信土地專欄並署名'),
+          ('開發案達人', 3000, '長期經營特定開發案、提供情報', '物件不限；開發案頁置頂推薦；每季行情數據搶先版；年度在地貢獻獎提名')]
+PTS_ROWS = [('登錄並通過身分核對', '+100', '平台核對經紀人證書／營業員登錄字號與所屬經紀業後發放，一次'),
+            ('刊登完整物件', '+20', '填齊分區、面積、價格、地段、鄰近開發案；資料不完整 +10'),
+            ('確認物件仍在售（續刊）', '+5', '每 25 天以上續刊一次才計分，鼓勵資訊即時'),
+            ('成交後主動下架', '+30', '在後台按「已成交下架」。售出未下架屬廣告不實，查證後 −50'),
+            ('登錄客需', '+10', '只填條件，不填客戶姓名電話等個資'),
+            ('送出配對', '+5', '對物件說「我有客戶」，或對客需說「我有物件」'),
+            ('配對雙方確認已聯繫', '各 +30', '收到配對的一方在後台確認；24 小時內確認再 +10'),
+            ('同業合作成交', '各 +100', '雙方都在後台回報才計分；報酬由雙方經紀業依合作契約自行處理，平台不經手'),
+            ('提供開發案情報被採用', '+50', '公告、會議紀錄、現場照片、資料更正，經平台查證後採用'),
+            ('物件經查證不實', '−100', '價格、面積、分區或物件不存在等不實內容；情節重大者停權')]
+
+# ===== 物件與客需 =====
+ROLE_C = {'不動產經紀人': 'var(--field)', '不動產營業員': 'var(--pre)', '地主自售': 'var(--post)'}
+LDISC = '物件與客需由刊登人及其所屬經紀業提供並負法律責任。相信土地僅提供資訊版位與夥伴配對工具，不經營仲介業務、不參與交易、不收取或分配服務報酬，亦未查證物件內容；交易前請自行查證謄本、地籍圖、使用分區，並確認刊登人證照與所屬經紀業。'
+cb, cld = crumbs([('首頁', '/'), ('物件與客需', None)])
+lbody = (f'<section class="band"><div class="wrap">' + hero(cb, '物件與客需・夥伴配對', '物件與客需', '各縣市夥伴刊登的土地物件，以及同業登錄的買方需求。看到合適的，直接聯絡刊登人，或以夥伴身分送出配對、累積積分。')
+         + f'<nav class="tabs" aria-label="切換"><a href="#items" data-t="items" class="on"><b>物件</b><span class="small muted">經紀人員與地主刊登，直接聯絡刊登人</span></a><a href="#needs" data-t="needs"><b>客需</b><span class="small muted">同業登錄的買方條件，有物件就送配對</span></a></nav>'
+         + f'<div class="risk"><b>免責聲明：</b>{e(LDISC)}</div>'
+         + '<div class="chips" id="fC" style="margin:14px 0 6px"><button class="chip on" data-v="">全部縣市</button></div>'
+         + '<div class="chips" id="fK" style="margin-bottom:14px"><button class="chip on" data-v="">全部類型</button>' + ''.join(f'<button class="chip" data-v="{k}">{k}</button>' for k in ['農地', '建地', '工業地／廠房', '農舍', '其他土地']) + '</div>'
+         + '<div id="items" class="pane"><div class="pgrid" id="uL"><p class="muted">載入中…</p></div></div>'
+         + '<div id="needs" class="pane" hidden><div class="pgrid" id="dL"><p class="muted">載入中…</p></div></div>'
+         + cta('你也在經營區段徵收周邊的土地？', '刊登物件免費；登錄成為夥伴，還能登錄客需、送出配對並累積積分。', '/partners/#join', '加入夥伴計畫')
+         + '''<dialog id="dlg" class="card" style="max-width:520px;width:92vw"><form id="mF" class="form" method="dialog" style="grid-template-columns:1fr 1fr">
+<h3 class="full" id="mT" style="margin:0">送出配對</h3><p class="full small muted" id="mS" style="margin:0"></p>
+<label>夥伴編號<input name="pid" required maxlength="10" placeholder="BL1001" autocapitalize="characters"></label>
+<label>管理碼<input name="code" required maxlength="12" type="password" autocomplete="current-password"></label>
+<label class="full">我方物件或客需編號（選填）<input name="ref2" maxlength="20" placeholder="例：U2611291200 或 D2611291200"></label>
+<label class="full">留言給對方<textarea name="msg" maxlength="300" placeholder="例：我有一組買方預算 3 萬/坪，想約時間看地"></textarea></label>
+<label class="full" style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" name="keep" style="min-height:auto"> 在這台裝置記住我的夥伴編號</label>
+<input type="hidden" name="kind"><input type="hidden" name="ref"><input type="hidden" name="action" value="match">
+<div class="full chips"><button class="btn acc" value="go" id="mB">送出</button><button class="btn" value="cancel" formnovalidate>取消</button></div><div class="full formmsg" id="mM" hidden></div></form></dialog>
+<dialog id="rdlg" class="card" style="max-width:520px;width:92vw"><form id="rF" class="form" method="dialog" style="grid-template-columns:1fr">
+<h3 style="margin:0">回報物件</h3><p class="small muted" style="margin:0">已成交未下架、內容不實或疑似未經委託，平台查證後下架。</p>
+<label>物件編號<input name="ref" required readonly></label>
+<label>原因<select name="reason"><option>已成交仍未下架</option><option>價格、面積或分區不實</option><option>疑似未經屋主委託</option><option>重複刊登</option><option>其他</option></select></label>
+<label>說明<textarea name="msg" maxlength="300"></textarea></label><label>您的聯絡方式（選填）<input name="contact" maxlength="60"></label>
+<input type="hidden" name="action" value="report"><div class="chips"><button class="btn acc" value="go">送出回報</button><button class="btn" value="cancel" formnovalidate>取消</button></div><div class="formmsg" id="rM" hidden></div></form></dialog>
+</div></section>'''
+         + '<script>(()=>{' + JSH + r'''
+const RC=''' + json.dumps(ROLE_C, ensure_ascii=False) + r''';let L=[],D=[],cur={c:'',k:''};
+const lv=x=>x?`<span class="tag" style="background:var(--rice);color:#1b2a12">${esc(x)}</span>`:'';
+const card=l=>{const lid=String(l.line||'').replace(/[^A-Za-z0-9._@-]/g,''),ph=String(l.phone||'').replace(/\D/g,'');const pr=[l.total?`總價 ${esc(l.total)} 萬`:'',l.price?`${esc(l.price)} 萬/坪`:''].filter(Boolean).join('・');
+const firm=l.role==='地主自售'?'<span class=small>地主自售，非經紀業刊登</span>':`<span class=small>經紀業：${esc(l.company)}${l.license?'・證號 '+esc(l.license):''}</span>`;
+return `<article class="pcard ucard" id="${esc(l.id)}"><div><span class="tag" style="background:${RC[l.role]||'var(--mute)'}">${esc(l.role)}</span> ${lv(l.level)} <span class="small muted">${esc(l.county)}${esc(l.town)}${l.zone?'・'+esc(l.zone):''}</span></div><h3>${esc(l.title)}</h3><p class="small" style="margin:0">${esc(l.kind)}${l.area?'・'+esc(l.area)+' 坪':''}${pr?'・'+pr:''}${l.own?'・'+esc(l.own):''}${l.road?'・'+esc(l.road):''}</p>${l.project&&PN[l.project]?`<p class="small" style="margin:4px 0 0">鄰近：<a href="/project/${esc(l.project)}/">${esc(PN[l.project])}</a></p>`:''}${l.desc?`<p class="small muted" style="margin:6px 0 0">${esc(l.desc)}</p>`:''}<div class="who"><b>刊登人：${esc(l.name)}</b><br>${firm}</div><div class="chips"><a class="btn acc" href="tel:${ph}">撥打 ${esc(l.phone)}</a>${lid?`<a class="btn" style="background:#06c755;color:#fff;border:0" href="https://line.me/R/ti/p/~${encodeURIComponent(lid)}" target="_blank" rel="nofollow noopener">LINE</a>`:''}${l.pid?`<button class="btn" data-m="listing" data-r="${esc(l.id)}" data-t="${esc(l.title)}">我有客戶・配對</button>`:''}</div><p class="note" style="margin:8px 0 0">編號 ${esc(l.id)}・刊登 ${esc(l.ts)}・最後確認在售 ${esc(l.renew||l.ts)}・<a href="#" data-rp="${esc(l.id)}">回報</a></p></article>`};
+const fit=(d,l)=>l.county===d.county&&(!d.kind||l.kind===d.kind)&&(!d.areaMin||+l.area>=+d.areaMin)&&(!d.areaMax||!l.area||+l.area<=+d.areaMax)&&(!d.budget||!l.price||+l.price<=+d.budget*1.1);
+const dcard=d=>{const n=L.filter(l=>fit(d,l)).length;const ar=(d.areaMin||d.areaMax)?`${esc(d.areaMin||0)}–${esc(d.areaMax||'不限')} 坪`:'';
+return `<article class="pcard ucard" id="${esc(d.id)}"><div><span class="tag" style="background:var(--acc)">客需</span> ${lv(d.level)} <span class="small muted">${esc(d.county)}${esc(d.town)}</span></div><h3>找${esc(d.kind)}${ar?'・'+ar:''}</h3><p class="small" style="margin:0">${d.budget?'預算 '+esc(d.budget)+' 萬/坪以內':''}${d.totalMax?'・總價 '+esc(d.totalMax)+' 萬以內':''}${d.purpose?'・用途 '+esc(d.purpose):''}</p>${d.project&&PN[d.project]?`<p class="small" style="margin:4px 0 0">鄰近：<a href="/project/${esc(d.project)}/">${esc(PN[d.project])}</a></p>`:''}${d.desc?`<p class="small muted" style="margin:6px 0 0">${esc(d.desc)}</p>`:''}<div class="who"><b>登錄夥伴：${esc(d.name)}</b><br><span class=small>${esc(d.company)}・${esc(d.role)}</span></div><div class="chips"><button class="btn acc" data-m="demand" data-r="${esc(d.id)}" data-t="${esc(d.county+d.town+' 找'+d.kind)}">我有物件・配對</button></div><p class="note" style="margin:8px 0 0">編號 ${esc(d.id)}・登錄 ${esc(d.ts)}${n?`・本站有 <b>${n}</b> 筆物件可能符合`:''}</p></article>`};
+const draw=()=>{const ok=x=>(!cur.c||x.county===cur.c)&&(!cur.k||x.kind===cur.k);
+document.getElementById('uL').innerHTML=L.filter(ok).map(card).join('')||'<p class="muted">目前沒有符合的物件。</p>';
+document.getElementById('dL').innerHTML=D.filter(ok).map(dcard).join('')||'<p class="muted">目前沒有符合的客需。<a href="/submit/#demand">登錄第一筆客需</a></p>'};
+const FC=document.getElementById('fC');
+for(const [id,k] of [['fC','c'],['fK','k']])document.getElementById(id).addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;cur[k]=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));draw()});
+Promise.all([getj('listings'),getj('demands')]).then(([a,b])=>{L=a;D=b;const cs=[...new Set(L.concat(D).map(x=>x.county).filter(Boolean))];FC.innerHTML='<button class="chip on" data-v="">全部縣市</button>'+cs.map(c=>`<button class="chip" data-v="${esc(c)}">${esc(c)}</button>`).join('');draw();if(location.hash.length>4){const t=document.getElementById(location.hash.slice(1));if(t){if(t.closest('#needs'))go('needs');t.scrollIntoView()}}});
+const tabs=document.querySelectorAll('.tabs a');const go=t=>{document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t);tabs.forEach(a=>a.classList.toggle('on',a.dataset.t===t))};
+tabs.forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault();go(a.dataset.t);history.replaceState(null,'','#'+a.dataset.t)}));if(location.hash==='#needs')go('needs');
+const dlg=document.getElementById('dlg'),mF=document.getElementById('mF'),mM=document.getElementById('mM'),rdlg=document.getElementById('rdlg'),rF=document.getElementById('rF'),rM=document.getElementById('rM');
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(b){mF.kind.value=b.dataset.m;mF.ref.value=b.dataset.r;document.getElementById('mT').textContent=b.dataset.m==='demand'?'我有符合的物件':'我有客戶';document.getElementById('mS').textContent=b.dataset.t+'（'+b.dataset.r+'）';const a=auth();if(a.pid){mF.pid.value=a.pid;mF.code.value=a.code;mF.keep.checked=true}mM.hidden=true;dlg.showModal();return}
+const r=ev.target.closest('[data-rp]');if(r){ev.preventDefault();rF.ref.value=r.dataset.rp;rM.hidden=true;rdlg.showModal()}});
+mF.addEventListener('submit',async ev=>{if(ev.submitter&&ev.submitter.value==='cancel')return;ev.preventDefault();const B=document.getElementById('mB');B.disabled=true;mM.hidden=false;mM.textContent='送出中…';
+try{const d=await api(new FormData(mF));if(d.ok){setAuth(mF.pid.value.trim().toUpperCase(),mF.code.value.trim(),mF.keep.checked);mM.innerHTML='已送出，對方會收到 Email 通知；對方確認已聯繫後雙方各得 30 分。<a href="/partners/manage/">到夥伴後台看進度</a>'}else mM.textContent=d.error||'送出失敗'}catch(e){mM.textContent='送出失敗，請稍後再試。'}B.disabled=false});
+rF.addEventListener('submit',async ev=>{if(ev.submitter&&ev.submitter.value==='cancel')return;ev.preventDefault();rM.hidden=false;rM.textContent='送出中…';try{const d=await api(new FormData(rF));rM.textContent=d.ok?'已收到回報，平台會盡快查證處理，謝謝。':(d.error||'送出失敗')}catch(e){rM.textContent='送出失敗'}});
+})()</script>''')
+write('/listings/', page('/listings/', f'區段徵收周邊物件與客需：從業人員刊登與配對｜{BRAND}', '各縣市經紀人員刊登的區段徵收、特定區周邊農地、建地與廠房物件，以及同業登錄的買方需求；註明所屬經紀業，可直接聯絡或送出夥伴配對。',
+                         lbody, [cld], active='/listings/', og=og('listings', '物件與客需', '從業人員刊登・同業配對')), prio='0.8')
+
+# ===== 刊登（物件、客需、找夥伴） =====
+cb, cld = crumbs([('首頁', '/'), ('刊登', None)])
+AGREE_L = (f'我確認：一、經紀人員刊登者，已與委託人簽訂委託契約書（不動產經紀業管理條例第 21 條），廣告內容與事實相符並註明所屬經紀業名稱；地主自售者為所有權人或經其同意。'
+           f'二、同意公開標示「將公開」的資料。三、成交或委託終止時會立即下架。四、內容由我及所屬經紀業負法律責任，{BRAND}不查證、不參與交易。')
+form = f"""<section class="band"><div class="wrap" style="max-width:940px">{hero(cb, '刊登・登錄・找夥伴', '刊登', '經紀人員與地主刊登物件免費；登錄夥伴可再登錄客需、累積積分。地主或買方想找在地專業夥伴，也可以留下需求。')}
+<nav class="tabs" aria-label="刊登方式"><a href="#self" data-t="self" class="on"><b>刊登物件</b><span class="small muted">經紀人員・地主自售，免費上架 {LIST_DAYS_TXT}</span></a><a href="#demand" data-t="demand"><b>登錄客需</b><span class="small muted">限登錄夥伴，只填條件不填客戶個資</span></a><a href="#ask" data-t="ask"><b>地主・買方找夥伴</b><span class="small muted">留下需求，平台轉給在地已核對夥伴</span></a></nav>
+<div id="self" class="pane">
+<div class="risk" style="margin-bottom:14px"><b>刊登前請閱讀：</b>物件<b>立即公開</b>於<a href="/listings/">物件與客需</a>，並顯示刊登人身分、姓名、<b>所屬經紀業名稱</b>、證照字號、手機與 LINE。依不動產經紀業管理條例第 21 條，經紀業須與委託人簽訂委託契約書後方得刊登廣告，廣告內容應與事實相符並註明經紀業名稱；售出未下架即屬廣告不實。物件 {LIST_DAYS_TXT}後自動下架，登錄夥伴可在<a href="/partners/manage/">後台</a>續刊。詳見<a href="/legal/">平台規範</a>。</div>
 <form class="card form" id="P" novalidate>
-<p class="fsec">一、刊登人身分（將公開）</p>
-<label>刊登人身分<select name="role" required><option value="">請選擇</option><option>不動產經紀人</option><option>不動產營業員</option><option>地政士</option><option>地主自售</option><option>其他</option></select></label>
+<p class="fsec">一、夥伴身分（選填：填了才會累積積分）</p>
+<label>夥伴編號<input name="pid" maxlength="10" placeholder="BL1001，還沒有可留空" autocapitalize="characters"></label>
+<label>管理碼<input name="code" maxlength="12" type="password" autocomplete="current-password"></label>
+<p class="fsec">二、刊登人（將公開）</p>
+<label>刊登人身分<select name="role" required><option value="">請選擇</option><option>不動產經紀人</option><option>不動產營業員</option><option>地主自售</option></select></label>
 <label>姓名<input name="name" required maxlength="20" autocomplete="name"></label>
-<label class="cred">所屬經紀業／事務所<input name="company" maxlength="40" placeholder="例：○○不動產經紀有限公司"></label>
+<label class="cred">所屬經紀業名稱<input name="company" maxlength="40" placeholder="例：○○不動產經紀有限公司"></label>
 <label class="cred">證照字號<input name="license" maxlength="40" placeholder="經紀人證書或營業員登錄字號"></label>
 <label>手機（將公開）<input name="phone" required maxlength="12" inputmode="tel" placeholder="0912345678" autocomplete="tel"></label>
-<label>LINE ID（將公開，選填）<input name="line" maxlength="40" placeholder="加好友用的 ID"></label>
+<label>LINE ID（將公開，選填）<input name="line" maxlength="40"></label>
 <label class="full">Email（不公開，選填，用於下架通知）<input name="email" type="email" maxlength="80" autocomplete="email"></label>
-<p class="fsec">二、物件資料</p>
+<p class="fsec">三、物件資料</p>
 <label class="full">物件標題<input name="title" required maxlength="40" placeholder="例：田中高鐵特定區旁 方正農地 臨 8 米路"></label>
 <label>物件類型<select name="kind"><option>農地</option><option>建地</option><option>工業地／廠房</option><option>農舍</option><option>其他土地</option></select></label>
-<label>使用分區<select name="zone"><option value="">不確定</option><option>都市計畫農業區</option><option>一般農業區</option><option>特定農業區</option><option>山坡地保育區</option><option>鄉村區</option><option>住宅區</option><option>工業區</option><option>其他</option></select></label>
+<label>使用分區<select name="zone"><option value="">不確定</option><option>都市計畫農業區</option><option>一般農業區</option><option>特定農業區</option><option>山坡地保育區</option><option>鄉村區</option><option>住宅區</option><option>工業區</option><option>區段徵收範圍內</option><option>其他</option></select></label>
 <label>縣市<select name="county">{cty}</select></label>
 <label>鄉鎮市區<input name="town" maxlength="20" placeholder="例：田中鎮"></label>
 <label>地段（不需地號）<input name="section" maxlength="30" placeholder="例：○○段"></label>
@@ -1227,52 +1224,224 @@ form = f"""<section class="band"><div class="wrap" style="max-width:920px">{hero
 <label>總價（萬元）<input name="total" type="number" min="0" step="1"></label>
 <label>單價（萬元/坪）<input name="price" type="number" min="0" step="0.01"></label>
 <label>臨路<input name="road" maxlength="20" placeholder="例：臨 8 米路"></label>
-<label class="full">鄰近的開發案（選填）<select name="project"><option value="">— 不指定 —</option>{opts}</select></label>
-<label class="full">物件說明（將公開）<textarea name="desc" maxlength="300" placeholder="現況、水電、可否建農舍、優缺點…請勿填寫地號與屋主個資"></textarea></label>
-<input type="hidden" name="type" value="從業人員刊登">
+<label class="full">鄰近的開發案<select name="project"><option value="">— 不指定 —</option>{opts}</select></label>
+<label class="full">物件說明（將公開）<textarea name="desc" maxlength="300" placeholder="現況、水電、可否建農舍、開發階段、優缺點…請勿填寫地號與屋主個資"></textarea></label>
+<input type="hidden" name="action" value="listing"><input type="hidden" name="type" value="從業人員刊登">
 <div class="hp" aria-hidden="true"><label>請勿填寫<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="agree" required style="min-height:auto;margin-top:5px"> 我確認已取得所有權人委託或同意刊登，資訊真實；同意公開以上標示「將公開」的資料；並了解{e(BRAND)}不負資訊正確性責任，刊登內容由我自負法律責任。</label>
+<label class="full cred" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="contract" style="min-height:auto;margin-top:5px"> 所屬經紀業已與委託人簽訂委託契約書。</label>
+<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="agree" required style="min-height:auto;margin-top:5px"> {e(AGREE_L)}</label>
 <div class="full chips"><button class="btn acc" type="submit" id="Pbtn">免費刊登上架</button><a class="btn" href="/listings/">先看已刊登物件</a></div>
 <div class="full formmsg" id="Pmsg" hidden></div>
+</form></div>
+<div id="demand" class="pane" hidden>
+<div class="risk" style="margin-bottom:14px"><b>只填條件，不填客戶個資：</b>客需公開在<a href="/listings/#needs">物件與客需</a>，其他夥伴看到後可送出配對，系統用 Email 通知您。請勿填寫買方姓名、電話或身分資料（個人資料保護法）。</div>
+<form class="card form" id="DF" novalidate>
+<label>夥伴編號<input name="pid" required maxlength="10" placeholder="BL1001" autocapitalize="characters"></label>
+<label>管理碼<input name="code" required maxlength="12" type="password" autocomplete="current-password"></label>
+<label>需求類型<select name="kind"><option>農地</option><option>建地</option><option>工業地／廠房</option><option>農舍</option><option>其他土地</option></select></label>
+<label>用途<select name="purpose"><option value="">不指定</option><option>長期持有・卡位</option><option>領回抵價地</option><option>自用・農舍</option><option>建廠</option><option>建商推案</option><option>其他</option></select></label>
+<label>縣市<select name="county">{cty}</select></label>
+<label>鄉鎮市區（選填）<input name="town" maxlength="20"></label>
+<label class="full">鄰近開發案（選填）<select name="project"><option value="">— 不指定 —</option>{opts}</select></label>
+<label>面積下限（坪）<input name="areaMin" type="number" min="0"></label>
+<label>面積上限（坪）<input name="areaMax" type="number" min="0"></label>
+<label>單價上限（萬元/坪）<input name="budget" type="number" min="0" step="0.1"></label>
+<label>總價上限（萬元）<input name="totalMax" type="number" min="0"></label>
+<label class="full">條件說明<textarea name="desc" maxlength="300" placeholder="例：須臨路 6 米以上、可接受區段徵收範圍內、希望 3 個月內成交"></textarea></label>
+<input type="hidden" name="action" value="demand">
+<div class="full chips"><button class="btn acc" type="submit" id="Dbtn">登錄客需</button><a class="btn" href="/partners/#join">還不是夥伴？先登錄</a></div>
+<div class="full formmsg" id="Dmsg" hidden></div>
+</form></div>
+<div id="ask" class="pane" hidden>
+<form class="card form" id="F" novalidate>
+<div class="full seg" role="radiogroup" aria-label="需求類型"><label><input type="radio" name="type" value="地主找夥伴" checked> 我是地主，想找在地夥伴協助</label><label><input type="radio" name="type" value="買方找夥伴"> 我想買地</label><label><input type="radio" name="type" value="聯絡平台"> 聯絡平台・提供情報</label></div>
+<label>您的稱呼<input name="name" required maxlength="30" autocomplete="name"></label>
+<label>聯絡電話<input name="phone" required maxlength="20" inputmode="tel" autocomplete="tel"></label>
+<label>LINE ID（選填）<input name="line" maxlength="40"></label>
+<label>Email（選填）<input name="email" type="email" maxlength="80" autocomplete="email"></label>
+<label>縣市<select name="county">{cty}</select></label>
+<label>鄉鎮市區<input name="town" maxlength="20" placeholder="例：田中鎮"></label>
+<label>地段（選填）<input name="section" maxlength="60"></label>
+<label>面積（坪，可估）<input name="area" type="number" min="0" step="1"></label>
+<label class="full">鄰近的開發案（選填）<select name="project"><option value="">— 不指定 —</option>{opts}</select></label>
+<label class="full">說明<textarea name="message" maxlength="600" placeholder="現況、期望價格或預算、用途；提供情報請附來源"></textarea></label>
+<input type="hidden" name="action" value="lead"><input type="hidden" name="page">
+<div class="hp" aria-hidden="true"><label>請勿填寫<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="agree" required style="min-height:auto;margin-top:5px"> 我已閱讀<a href="/legal/#privacy" target="_blank">隱私權告知</a>，同意{e(CFG.get('operator', BRAND))}蒐集以上資料以處理本次需求。</label>
+<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="consent3" style="min-height:auto;margin-top:5px"> 同意平台將我的稱呼、電話與需求提供給該縣市 1–3 位已核對身分的登錄夥伴（合法經紀業之經紀人員），由其與我聯繫。平台不收費、不參與交易。</label>
+<div class="full chips"><button class="btn acc" type="submit" id="Fbtn">送出</button></div>
+<div class="full formmsg" id="Fmsg" hidden></div>
 </form></div></div></section>
-<script>{{const EP={json.dumps(endpoint)};const F=document.getElementById('F'),M=document.getElementById('Fmsg'),B=document.getElementById('Fbtn');
-const PC={json.dumps({p['id']: p['county'] for p in P}, ensure_ascii=False)};const q=new URLSearchParams(location.search);if(q.get('project')){{F.project.value=q.get('project');if(PC[q.get('project')])F.county.value=PC[q.get('project')]}}if(q.get('county')&&[...F.county.options].some(o=>o.value===q.get('county')))F.county.value=q.get('county');if(q.get('listing')){{F.listing.value=q.get('listing');F.querySelector('input[value="物件詢問"]').checked=true}}
-F.page.value=document.referrer||'';
-const sync=()=>{{const sell=F.type.value==='委託刊登';F.querySelectorAll('.sell').forEach(x=>x.hidden=!sell);F.querySelector('.sell-t').textContent=sell?'期望售價（萬元/坪）':'預算（萬元/坪，可估）'}};F.addEventListener('change',sync);sync();
-const show=(t,ok)=>{{M.hidden=false;M.textContent=t;M.style.background=ok?'':'light-dark(#fff1ec,#2a1710)'}};
-F.addEventListener('submit',async ev=>{{ev.preventDefault();if(F.website.value)return;
-if(!F.name.value.trim()||!F.phone.value.trim()){{show('請填寫稱呼與聯絡電話。');return}}if(!F.agree.checked){{show('請勾選同意聯繫。');return}}
-if(!EP){{show('表單尚未啟用，請改用電話或 LINE 與我們聯繫。');return}}
-B.disabled=true;B.textContent='送出中…';
-try{{await fetch(EP,{{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(F))}});show('已收到您的資料，我們會盡快與您聯繫。',1);F.reset();sync()}}
-catch(e){{show('送出失敗，請稍後再試或直接來電。')}}B.disabled=false;B.textContent='送出'}});
+<script>(()=>{{{JSH}
+const q=new URLSearchParams(location.search);const PC={json.dumps({p['id']: p['county'] for p in P}, ensure_ascii=False)};
+for(const f of document.querySelectorAll('form')){{if(f.project&&q.get('project')){{f.project.value=q.get('project');if(f.county&&PC[q.get('project')])f.county.value=PC[q.get('project')]}}else if(f.county&&q.get('county'))f.county.value=q.get('county');const a=auth();if(f.pid&&a.pid){{f.pid.value=a.pid;f.code.value=a.code}}}}
 const tabs=document.querySelectorAll('.tabs a');const go=t=>{{document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t);tabs.forEach(a=>a.classList.toggle('on',a.dataset.t===t))}};
-tabs.forEach(a=>a.addEventListener('click',ev=>{{ev.preventDefault();go(a.dataset.t);history.replaceState(null,'','#'+a.dataset.t)}}));if(location.hash==='#self')go('self');
-if(q.get('type')){{const r=[...F.type].find(x=>x.value===q.get('type'));if(r){{r.checked=true;sync()}}}}
-const P=document.getElementById('P'),PM=document.getElementById('Pmsg'),PB=document.getElementById('Pbtn');
-const ps=(t,ok)=>{{PM.hidden=false;PM.innerHTML=t;PM.style.background=ok?'':'light-dark(#fff1ec,#2a1710)'}};
-const cr=()=>{{const b=['不動產經紀人','不動產營業員'].includes(P.role.value);P.company.required=b;P.querySelectorAll('.cred input').forEach(i=>i.placeholder=b?(i.name==='company'?'必填：所屬經紀業名稱':'經紀人證書或營業員登錄字號'):'選填')}};P.role.addEventListener('change',cr);cr();
-P.addEventListener('submit',async ev=>{{ev.preventDefault();if(P.website.value)return;
-const ph=P.phone.value.replace(/[\s-]/g,'');
-if(!P.role.value||!P.name.value.trim()||!P.title.value.trim()){{ps('請填寫刊登人身分、姓名與物件標題。');return}}
-if(!/^09\d{{8}}$/.test(ph)){{ps('手機請填 09 開頭的 10 碼號碼。');return}}
-if(P.company.required&&!P.company.value.trim()){{ps('經紀人員刊登請填寫所屬經紀業名稱。');return}}
-if(P.line.value&&!/^[A-Za-z0-9._@-]{{1,40}}$/.test(P.line.value.trim())){{ps('LINE ID 只能包含英數字與 . _ - @。');return}}
-if(!P.agree.checked){{ps('請勾選刊登聲明。');return}}
-if(!EP){{ps('刊登功能尚未啟用。');return}}
-PB.disabled=true;PB.textContent='上架中…';P.phone.value=ph;P.line.value=P.line.value.trim();
-try{{await fetch(EP,{{method:'POST',mode:'no-cors',body:new URLSearchParams(new FormData(P))}});ps('已上架！約 5 分鐘內會出現在 <a href="/listings/">在售農地</a>。',1);P.reset();cr()}}
-catch(e){{ps('送出失敗，請稍後再試。')}}PB.disabled=false;PB.textContent='免費刊登上架'}})}}</script>"""
-write('/submit/', page('/submit/', f'我要刊登：從業人員免費刊登農地・委託賣地找地｜{BRAND}', '不動產經紀人、營業員、地政士與地主可免費自行刊登農地、建地、廠房，公開身分、手機與 LINE 讓買方直接聯絡；也可委託相信土地賣地、找地。', form, [cld], active='/submit/', og=og('submit', '我要刊登', '從業人員免費刊登・買方直接聯絡你')), prio='0.6')
+tabs.forEach(a=>a.addEventListener('click',ev=>{{ev.preventDefault();go(a.dataset.t);history.replaceState(null,'','#'+a.dataset.t)}}));
+const F=document.getElementById('F');if(q.get('type')){{const r=[...F.type].find(x=>x.value===q.get('type'));if(r)r.checked=true;go('ask')}}if(['#demand','#ask','#self'].includes(location.hash))go(location.hash.slice(1));
+F.page.value=document.referrer||'';
+const msg=(el,t,ok)=>{{el.hidden=false;el.innerHTML=t;el.style.background=ok?'':'light-dark(#fff1ec,#2a1710)'}};
+const send=async(form,btn,box,okText,check)=>{{form.addEventListener('submit',async ev=>{{ev.preventDefault();if(form.website&&form.website.value)return;const err=check();if(err){{msg(box,err);return}}
+if(!EP){{msg(box,'功能尚未啟用。');return}}const t=btn.textContent;btn.disabled=true;btn.textContent='送出中…';
+try{{const d=await api(new FormData(form));if(d.ok){{msg(box,okText(d),1);const keep=form.pid&&form.pid.value;form.reset();if(keep){{const a=auth();if(a.pid){{form.pid.value=a.pid;form.code.value=a.code}}}}if(form===P)cr()}}else msg(box,esc(d.error||'送出失敗'))}}catch(e){{msg(box,'送出失敗，請稍後再試。')}}btn.disabled=false;btn.textContent=t}})}};
+const P=document.getElementById('P');const cr=()=>{{const b=['不動產經紀人','不動產營業員'].includes(P.role.value);P.querySelectorAll('.cred').forEach(x=>x.hidden=!b);P.company.required=b}};P.role.addEventListener('change',cr);cr();
+send(P,document.getElementById('Pbtn'),document.getElementById('Pmsg'),d=>'已上架！約 5 分鐘內出現在 <a href="/listings/">物件與客需</a>（編號 '+esc(d.id)+'）。'+(d.points?'積分已入帳。':''),()=>{{
+const ph=P.phone.value.replace(/[\s-]/g,'');P.phone.value=ph;if(!P.role.value||!P.name.value.trim()||!P.title.value.trim())return'請填寫刊登人身分、姓名與物件標題。';
+if(!/^09\d{{8}}$/.test(ph))return'手機請填 09 開頭的 10 碼號碼。';if(P.company.required&&!P.company.value.trim())return'經紀人員刊登須填寫所屬經紀業名稱。';
+if(P.company.required&&!P.contract.checked)return'請確認已簽訂委託契約書；未簽約前依法不得刊登廣告。';
+if(P.line.value&&!/^[A-Za-z0-9._@-]{{1,40}}$/.test(P.line.value.trim()))return'LINE ID 只能包含英數字與 . _ - @。';if(!P.agree.checked)return'請勾選刊登聲明。';if(P.pid.value&&!P.code.value)return'填了夥伴編號請一併填管理碼。'}});
+const DF=document.getElementById('DF');send(DF,document.getElementById('Dbtn'),document.getElementById('Dmsg'),d=>'已登錄客需（編號 '+esc(d.id)+'），+10 分。<a href="/listings/#needs">查看</a>',()=>{{if(!DF.pid.value||!DF.code.value)return'請填寫夥伴編號與管理碼。';setAuth(DF.pid.value.trim().toUpperCase(),DF.code.value.trim(),true)}});
+send(F,document.getElementById('Fbtn'),document.getElementById('Fmsg'),()=>'已收到，平台會盡快處理。',()=>{{if(!F.name.value.trim()||!F.phone.value.trim())return'請填寫稱呼與聯絡電話。';if(!F.agree.checked)return'請勾選同意隱私權告知。'}});
+}})()</script>"""
+write('/submit/', page('/submit/', f'刊登物件、登錄客需：區段徵收從業人員免費刊登｜{BRAND}', '不動產經紀人、營業員與地主可免費刊登區段徵收周邊農地、建地與廠房；登錄夥伴可登錄客需並與同業配對。地主與買方也可留下需求，由在地已核對夥伴聯繫。', form, [cld], active='/submit/', og=og('submit', '刊登物件・登錄客需', '經紀人員免費刊登・同業配對')), prio='0.6')
+
+# ===== 夥伴計畫 =====
+cb, cld = crumbs([('首頁', '/'), ('夥伴計畫', None)])
+STEPS4 = [('登錄', '填寫身分、所屬經紀業與證照字號，取得夥伴編號與管理碼', 'people'), ('刊登', '刊登物件、登錄客需，資料越完整分數越高', 'doc'),
+          ('配對', '看到符合的物件或客需就送出配對，對方收到 Email', 'map'), ('升級', '確認聯繫、合作成交、提供情報，累積積分換曝光', 'shield')]
+steps_html = '<ol style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));display:grid;gap:12px;list-style:none;padding:0;margin:12px 0">' + ''.join(
+    f'<li class="card" style="display:flex;flex-direction:column;gap:4px"><span class="gi" style="background:var(--field);border-radius:12px;width:44px;height:44px;display:grid;place-items:center">{IG.icon_svg(ic, 24, "#fff")}</span><b style="font-size:18px;margin-top:8px">{i + 1}. {t}</b><span class="small muted">{d}</span></li>'
+    for i, (t, d, ic) in enumerate(STEPS4)) + '</ol>'
+cty_cb = ''.join(f'<label><input type="checkbox" name="cty" value="{c}"> {c}</label>' for c in CTY_ALL)
+PFAQ2 = [('積分可以換現金或轉讓嗎？', '不行。積分只用來決定平台內的等級與曝光權益，不可兌換現金、商品或服務報酬，也不可轉讓。這是為了避免平台涉入不動產服務報酬的分配。'),
+         ('配對成交後，服務報酬怎麼分？', '由雙方所屬經紀業依同業合作契約自行約定，並依內政部報酬標準向委託人收取。平台不經手、不抽成、不分配任何報酬。'),
+         ('地政士、開發業者可以登錄嗎？', '可以登錄成為夥伴、登錄客需、提供開發案情報與累積積分；但刊登出售物件限不動產經紀人員（須註明所屬經紀業）或地主自售。'),
+         ('我的資料會公開哪些？', '已核對夥伴會在名錄公開姓名、身分、所屬經紀業、證照字號、服務縣市與經營階段；手機與 LINE 由您選擇是否公開。Email 與管理碼不公開。'),
+         ('沒有加入夥伴可以刊登嗎？', '可以，經紀人員與地主都可以免費刊登物件；只是沒有積分，也不能登錄客需與送出配對。')]
+pbody = f"""<section class="band"><div class="wrap">{hero(cb, '夥伴計畫・積分機制', '相信土地夥伴計畫', '給各縣市經營區段徵收前、中、後期的土地開發與仲介從業人員。把物件、客需和在地情報放上來，跨縣市找到同業合作；每一次刊登、配對與合作成交都會累積積分，換取更多曝光。', [('免費', '登錄與刊登'), ('4 級', '夥伴等級'), ('0 元', '平台不抽成')])}
+<h2>怎麼運作</h2>{steps_html}
+<h2 id="board">本月積分榜</h2><div class="chips" id="bC" style="margin:10px 0"><button class="chip on" data-v="">全台</button></div><div class="scroll"><table class="sct" id="bT"><thead><tr><th>名次</th><th>夥伴</th><th>服務縣市</th><th>等級</th><th class="n">本月</th><th class="n">累積</th></tr></thead><tbody><tr><td colspan="6" class="muted">載入中…</td></tr></tbody></table></div>
+<h2>積分規則</h2><div class="scroll"><table><thead><tr><th>行為</th><th class="n">積分</th><th>說明</th></tr></thead><tbody>{''.join(f'<tr><td><b>{e(a)}</b></td><td class="n">{e(b)}</td><td class="small">{e(c)}</td></tr>' for a, b, c in PTS_ROWS)}</tbody></table></div>
+<p class="note">同一夥伴每天最多刊登物件、客需各 5 筆；重複刊登、灌水配對經查證後收回積分。</p>
+<h2>等級與權益</h2><div class="scroll"><table><thead><tr><th>等級</th><th class="n">累積積分</th><th>大約需要</th><th>權益</th></tr></thead><tbody>{''.join(f'<tr><td><b>{e(a)}</b></td><td class="n">{b:,}</td><td class="small">{e(c)}</td><td class="small">{e(d)}</td></tr>' for a, b, c, d in LEVELS)}</tbody></table></div>
+<h2>為什麼平台不給現金獎金？</h2>
+<div class="tldr"><ul>
+<li><b>平台不經營仲介業務</b>：依不動產經紀業管理條例第 32 條，非經紀業而經營仲介業務者，主管機關應禁止營業並處 10–30 萬元罰鍰；內政部函釋認為是否收取報酬不是要件。所以平台只做資訊與配對工具，不居間、不收服務費。</li>
+<li><b>報酬只在經紀業之間</b>：合作成交的服務報酬由雙方經紀業依合作契約與報酬標準處理（同條例第 19 條禁止收取差價或其他報酬），平台不分配。</li>
+<li><b>積分不可兌現、不可轉讓，也沒有下線獎金</b>：避免成為變相介紹費或多層次傳銷。</li></ul></div>
+<h2 id="dir">夥伴名錄</h2><p class="muted small">只列出平台已核對證照與所屬經紀業的夥伴。</p>
+<div class="chips" id="dC" style="margin:10px 0"><button class="chip on" data-v="">全部縣市</button></div>
+<div class="chips" id="dS" style="margin-bottom:12px"><button class="chip on" data-v="">全部階段</button><button class="chip" data-v="前期">前期</button><button class="chip" data-v="中期">中期</button><button class="chip" data-v="後期">後期</button></div>
+<div class="pgrid" id="dG"><p class="muted">載入中…</p></div>
+<h2 id="join">登錄成為夥伴</h2>
+<form class="card form" id="J" novalidate>
+<p class="fsec">一、身分（核對後公開）</p>
+<label>姓名<input name="name" required maxlength="20" autocomplete="name"></label>
+<label>身分<select name="role" required><option value="">請選擇</option><option>不動產經紀人</option><option>不動產營業員</option><option>土地開發業者</option><option>地政士</option><option>其他相關從業人員</option></select></label>
+<label>所屬經紀業／事務所／公司<input name="company" maxlength="40" placeholder="經紀人員須填所屬經紀業名稱"></label>
+<label>證照字號<input name="license" maxlength="40" placeholder="經紀人證書字號或營業員登錄字號"></label>
+<p class="fsec">二、經營範圍（公開）</p>
+<div class="full"><b class="small">服務縣市（可複選）</b><div class="seg" id="Jc" style="margin-top:6px">{cty_cb}</div></div>
+<div class="full"><b class="small">經營階段（可複選）</b><div class="seg" style="margin-top:6px"><label><input type="checkbox" name="stg" value="前期"> 前期：計畫擬定・卡位</label><label><input type="checkbox" name="stg" value="中期"> 中期：徵收・抵價地申請</label><label><input type="checkbox" name="stg" value="後期"> 後期：配地・標售・建地買賣</label></div></div>
+<div class="full"><b class="small">主力物件（可複選）</b><div class="seg" style="margin-top:6px">{''.join(f'<label><input type="checkbox" name="knd" value="{k}"> {k}</label>' for k in ['農地', '抵價地', '建地', '工業地／廠房', '農舍'])}</div></div>
+<label class="full">熟悉的開發案（選填，可多選；按住 Ctrl 或 ⌘）<select name="prj" multiple size="5">{opts}</select></label>
+<label class="full">自我介紹（公開，選填）<textarea name="intro" maxlength="200" placeholder="例：經營田中高鐵特定區 8 年，熟悉抵價地分配與標售"></textarea></label>
+<p class="fsec">三、聯絡（Email 不公開）</p>
+<label>手機<input name="phone" required maxlength="12" inputmode="tel" placeholder="0912345678" autocomplete="tel"></label>
+<label>LINE ID（選填）<input name="line" maxlength="40"></label>
+<label class="full">Email（寄送夥伴編號、管理碼與配對通知）<input name="email" required type="email" maxlength="80" autocomplete="email"></label>
+<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="show" style="min-height:auto;margin-top:5px"> 在夥伴名錄公開我的手機與 LINE（不勾選則只能透過配對聯絡）</label>
+<label class="full" style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="agree" required style="min-height:auto;margin-top:5px"> 我已閱讀<a href="/legal/" target="_blank">平台規範與隱私權告知</a>，同意平台蒐集以上資料用於身分核對、夥伴名錄、配對通知與積分管理；並了解積分不可兌換現金或轉讓。</label>
+<input type="hidden" name="counties"><input type="hidden" name="stages"><input type="hidden" name="kinds"><input type="hidden" name="projects"><input type="hidden" name="action" value="register">
+<div class="hp" aria-hidden="true"><label>請勿填寫<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="full chips"><button class="btn acc" type="submit" id="Jb">登錄</button><a class="btn" href="/partners/manage/">已登錄？進入夥伴後台</a></div>
+<div class="full formmsg" id="Jm" hidden></div></form>
+<h2>常見問題</h2>{''.join(f'<h3>{e(a)}</h3><p>{e(b)}</p>' for a, b in PFAQ2)}
+</div></section>
+<script>(()=>{{{JSH}
+const J=document.getElementById('J'),Jm=document.getElementById('Jm'),Jb=document.getElementById('Jb');
+const vals=n=>[...J.querySelectorAll(`[name=${{n}}]:checked`)].map(x=>x.value).join('、');
+J.addEventListener('submit',async ev=>{{ev.preventDefault();if(J.website.value)return;J.counties.value=vals('cty');J.stages.value=vals('stg');J.kinds.value=vals('knd');J.projects.value=[...J.prj.selectedOptions].map(o=>o.value).join(',');
+const ph=J.phone.value.replace(/[\s-]/g,'');J.phone.value=ph;const m=(t,ok)=>{{Jm.hidden=false;Jm.innerHTML=t;Jm.style.background=ok?'':'light-dark(#fff1ec,#2a1710)'}};
+const br=['不動產經紀人','不動產營業員'].includes(J.role.value);
+if(!J.name.value.trim()||!J.role.value)return m('請填寫姓名與身分。');if(br&&(!J.company.value.trim()||!J.license.value.trim()))return m('經紀人員請填寫所屬經紀業名稱與證照字號。');
+if(!J.counties.value)return m('請至少選一個服務縣市。');if(!/^09\d{{8}}$/.test(ph))return m('手機請填 09 開頭的 10 碼號碼。');if(!J.email.value.includes('@'))return m('請填寫 Email。');if(!J.agree.checked)return m('請勾選同意。');
+const fd=new FormData(J);['cty','stg','knd','prj'].forEach(k=>fd.delete(k));Jb.disabled=true;Jb.textContent='登錄中…';
+try{{const d=await api(fd);if(d.ok){{setAuth(d.pid,d.code,true);m(`登錄成功！您的夥伴編號 <b>${{esc(d.pid)}}</b>，管理碼 <b>${{esc(d.code)}}</b>（已寄到您的 Email，也記在這台裝置）。平台核對證照後會公開您的名錄並給 100 分。<br><a class="btn acc" style="margin-top:8px" href="/partners/manage/">進入夥伴後台</a>`,1);J.reset()}}else m(esc(d.error||'登錄失敗'))}}catch(e){{m('登錄失敗，請稍後再試。')}}Jb.disabled=false;Jb.textContent='登錄'}});
+let W=[];const st={{c:'',s:'',b:''}};
+const drawB=()=>{{const xs=W.filter(w=>!st.b||String(w.counties).includes(st.b)).sort((a,b)=>b.month-a.month||b.total-a.total).slice(0,10);
+document.querySelector('#bT tbody').innerHTML=xs.map((w,i)=>`<tr><td>${{i+1}}</td><td><a href="#${{esc(w.pid)}}"><b>${{esc(w.name)}}</b></a><br><span class="small muted">${{esc(w.company)}}</span></td><td class="small">${{esc(w.counties)}}</td><td>${{esc(w.level)}}</td><td class="n">${{w.month}}</td><td class="n">${{w.total}}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">夥伴計畫剛開始，第一位上榜的就是你。</td></tr>'}};
+const drawD=()=>{{const xs=W.filter(w=>(!st.c||String(w.counties).includes(st.c))&&(!st.s||String(w.stages).includes(st.s))).sort((a,b)=>b.total-a.total);
+document.getElementById('dG').innerHTML=xs.map(w=>{{const lid=String(w.line||'').replace(/[^A-Za-z0-9._@-]/g,'');const pj=String(w.projects||'').split(',').filter(k=>PN[k]).map(k=>`<a href="/project/${{k}}/">${{esc(PN[k])}}</a>`).join('、');
+return `<article class="pcard ucard" id="${{esc(w.pid)}}"><div><span class="tag" style="background:var(--field)">${{esc(w.level)}}</span> <span class="small muted">${{esc(w.role)}}・${{esc(w.pid)}}</span></div><h3>${{esc(w.name)}}</h3><p class="small" style="margin:0">${{esc(w.company)}}${{w.license?'・證號 '+esc(w.license):''}}</p><p class="small" style="margin:4px 0 0">服務：${{esc(w.counties)}}<br>階段：${{esc(w.stages)||'—'}}・物件：${{esc(w.kinds)||'—'}}</p>${{pj?`<p class="small" style="margin:4px 0 0">熟悉：${{pj}}</p>`:''}}${{w.intro?`<p class="small muted" style="margin:6px 0 0">${{esc(w.intro)}}</p>`:''}}<div class="chips">${{w.phone?`<a class="btn acc" href="tel:${{esc(w.phone)}}">撥打 ${{esc(w.phone)}}</a>`:''}}${{lid?`<a class="btn" style="background:#06c755;color:#fff;border:0" href="https://line.me/R/ti/p/~${{encodeURIComponent(lid)}}" target="_blank" rel="nofollow noopener">LINE</a>`:''}}</div><p class="note" style="margin:6px 0 0">累積 ${{w.total}} 分・登錄 ${{esc(w.ts)}}</p></article>`}}).join('')||'<p class="muted" style="grid-column:1/-1">目前還沒有已核對的夥伴。<a href="#join">成為第一位</a>。</p>'}};
+getj('partners').then(a=>{{W=a;const cs=[...new Set(W.flatMap(w=>String(w.counties||'').split('、')).filter(Boolean))];
+for(const id of ['bC','dC'])document.getElementById(id).innerHTML+=cs.map(c=>`<button class="chip" data-v="${{esc(c)}}">${{esc(c)}}</button>`).join('');drawB();drawD();if(location.hash.startsWith('#BL')){{const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}}});
+for(const [id,k,f] of [['bC','b',drawB],['dC','c',drawD],['dS','s',drawD]])document.getElementById(id).addEventListener('click',ev=>{{const b=ev.target.closest('[data-v]');if(!b)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));f()}});
+}})()</script>"""
+write('/partners/', page('/partners/', f'區段徵收從業人員夥伴計畫：登錄、配對與積分規則｜{BRAND}', '給各縣市經營區段徵收前、中、後期的經紀人、營業員與土地開發業者：免費登錄、刊登物件與客需、跨縣市配對，依公開積分規則升級換曝光；平台不抽成、不經手服務報酬。',
+                          pbody, [cld, {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': a, 'acceptedAnswer': {'@type': 'Answer', 'text': b}} for a, b in PFAQ2]}],
+                          active='/partners/', og=og('partners', '相信土地夥伴計畫', '登錄・刊登・配對・積分升級')), prio='0.8')
+
+# ===== 夥伴後台 =====
+cb, cld = crumbs([('首頁', '/'), ('夥伴計畫', '/partners/'), ('夥伴後台', None)])
+mbody = f"""<section class="band"><div class="wrap" style="max-width:980px">{hero(cb, '夥伴後台', '夥伴後台', '查看積分、續刊或下架物件、結案客需，並確認收到的配對。')}
+<form class="card form" id="A"><label>夥伴編號<input name="pid" required maxlength="10" autocapitalize="characters"></label><label>管理碼<input name="code" required type="password" maxlength="12" autocomplete="current-password"></label>
+<label class="full" style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" name="keep" checked style="min-height:auto"> 在這台裝置記住我</label>
+<div class="full chips"><button class="btn acc" id="Ab">登入</button><a class="btn" href="/partners/#join">還沒登錄</a></div><div class="full formmsg" id="Am" hidden></div></form>
+<div id="V" hidden></div></div></section>
+<script>(()=>{{{JSH}
+const A=document.getElementById('A'),V=document.getElementById('V'),Am=document.getElementById('Am');let cred={{}};
+const tbl=(h,rows)=>`<div class="scroll"><table class="sct"><thead><tr>${{h.map(x=>`<th>${{x}}</th>`).join('')}}</tr></thead><tbody>${{rows.join('')||`<tr><td colspan="${{h.length}}" class="muted">尚無資料</td></tr>`}}</tbody></table></div>`;
+const btn=(op,id,t,c='')=>`<button class="btn ${{c}}" style="min-height:32px;padding:4px 10px;font-size:13px" data-op="${{op}}" data-id="${{esc(id)}}">${{t}}</button>`;
+const render=d=>{{const m=d.me;const lv=d.total>=3000?'開發案達人':d.total>=1000?'區域專家':d.total>=300?'在地夥伴':'見習夥伴';const nx=[[300,'在地夥伴'],[1000,'區域專家'],[3000,'開發案達人']].find(x=>d.total<x[0]);
+V.innerHTML=`<div class="scard"><div class="sc-top"><div><span class="small muted">${{esc(m.pid)}}・${{esc(m.role)}}</span><b>${{esc(m.name)}}</b></div><div><span class="small muted">累積積分</span><b style="color:var(--post)">${{d.total}}</b></div><div class="sc-q t-post">${{lv}}</div></div><p class="small" style="margin:8px 0 0">${{esc(m.company)}}・服務 ${{esc(m.counties)}}・狀態 <b>${{esc(m.status)}}</b>${{m.status==='待核對'?'（平台核對證照後公開名錄並給 100 分）':''}}${{nx?`・再 ${{nx[0]-d.total}} 分升級「${{nx[1]}}」`:''}}</p><div class="chips" style="margin-top:10px"><a class="btn acc" href="/submit/#self">刊登物件</a><a class="btn" href="/submit/#demand">登錄客需</a><a class="btn" href="/listings/#needs">找客需配對</a><button class="btn" id="Lo">登出</button></div></div>
+<h2>收到與送出的配對</h2>`+tbl(['時間','對象','標的','訊息','狀態',''],d.matches.map(x=>`<tr><td class="small">${{esc(x.ts)}}<br>${{x.mine?'我送出':'收到'}}</td><td class="small"><b>${{esc(x.other.name||'')}}</b><br>${{esc(x.other.company||'')}}<br>${{x.other.phone?`<a href="tel:${{esc(x.other.phone)}}">${{esc(x.other.phone)}}</a>`:''}}</td><td class="small"><a href="/listings/#${{esc(x.ref)}}">${{esc(x.ref)}}</a>${{x.ref2?'<br>對應 '+esc(x.ref2):''}}</td><td class="small">${{esc(x.msg)}}</td><td class="small">${{esc(x.status)}}</td><td>${{!x.mine&&x.status==='待回覆'?btn('confirm',x.id,'確認已聯繫','acc'):''}}${{x.status!=='待回覆'&&x.status!=='合作成交'&&!x.dealMine?btn('deal',x.id,'回報合作成交'):''}}</td></tr>`))+
+`<h2>我的物件</h2>`+tbl(['編號','標題','狀態','最後確認在售',''],d.listings.map(x=>`<tr><td class="small"><a href="/listings/#${{esc(x.id)}}">${{esc(x.id)}}</a></td><td>${{esc(x.title)}}</td><td class="small">${{x.expired&&x.status==='上架'?'已到期':esc(x.status)}}</td><td class="small">${{esc(x.renew)}}</td><td>${{x.status==='上架'||x.expired?btn('renew',x.id,'仍在售・續刊'):''}}${{x.status==='上架'?btn('sold',x.id,'已成交下架','acc')+btn('off',x.id,'下架'):''}}</td></tr>`))+
+`<h2>我的客需</h2>`+tbl(['編號','條件','狀態',''],d.demands.map(x=>`<tr><td class="small"><a href="/listings/#${{esc(x.id)}}">${{esc(x.id)}}</a></td><td>${{esc(x.county+x.town)}} 找${{esc(x.kind)}}</td><td class="small">${{esc(x.status)}}</td><td>${{x.status==='開放'?btn('close',x.id,'結案'):''}}</td></tr>`))+
+`<h2>積分紀錄</h2>`+tbl(['日期','積分','原因','關聯'],d.log.map(x=>`<tr><td class="small">${{esc(x.ts)}}</td><td class="n"><b>${{+x.pts>0?'+':''}}${{esc(x.pts)}}</b></td><td>${{esc(x.reason)}}</td><td class="small">${{esc(x.ref)}}</td></tr>`))+
+'<p class="note">成交或委託終止請立即按「已成交下架」，售出未下架屬廣告不實（不動產經紀業管理條例第 21 條）。規則見<a href="/partners/">夥伴計畫</a>。</p>';V.hidden=false;A.hidden=true;
+document.getElementById('Lo').onclick=()=>{{setAuth('','',false);location.reload()}}}};
+const load=async()=>{{Am.hidden=false;Am.textContent='登入中…';try{{const d=await api(Object.assign({{action:'me'}},cred));if(d.ok){{Am.hidden=true;render(d)}}else{{Am.textContent=d.error||'登入失敗';A.hidden=false;V.hidden=true}}}}catch(e){{Am.textContent='連線失敗，請稍後再試。'}}}};
+A.addEventListener('submit',ev=>{{ev.preventDefault();cred={{pid:A.pid.value.trim().toUpperCase(),code:A.code.value.trim()}};setAuth(cred.pid,cred.code,A.keep.checked);load()}});
+V.addEventListener('click',async ev=>{{const b=ev.target.closest('[data-op]');if(!b)return;if(b.dataset.op==='deal'&&!confirm('確認此配對已由雙方經紀業合作成交？雙方都回報後各得 100 分。'))return;b.disabled=true;
+try{{const d=await api(Object.assign({{action:'update',op:b.dataset.op,id:b.dataset.id}},cred));if(!d.ok)alert(d.error||'操作失敗');}}catch(e){{}}load()}});
+const a=auth();if(a.pid){{cred=a;A.pid.value=a.pid;A.code.value=a.code;load()}}
+}})()</script>"""
+write('/partners/manage/', page('/partners/manage/', f'夥伴後台｜{BRAND}', '相信土地夥伴後台：積分、物件續刊與下架、客需與配對確認。', mbody, [cld], active='/partners/', robots='noindex,follow'), sitemap=False)
+
+# ===== 平台規範與隱私權告知 =====
+cb, cld = crumbs([('首頁', '/'), ('平台規範與隱私權告知', None)])
+OPN = e(CFG.get('operator', BRAND)) + (f'（營運人：{e(CFG["operator_person"])}）' if CFG.get('operator_person') else '')
+LAWS = [('不動產經紀業管理條例', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060066'), ('個人資料保護法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=I0050021'),
+        ('公平交易法', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0150002')]
+legal = f"""<section class="band"><div class="wrap article" style="max-width:880px">{hero(cb, '平台規範', '平台規範與隱私權告知', f'{BRAND}是全台區段徵收與土地開發的資訊整理與從業人員協作平台。以下說明平台定位、刊登規範、積分條款與個人資料的蒐集利用。')}
+<h2>一、平台定位</h2><ul>
+<li>{e(BRAND)}<b>不經營不動產仲介或代銷業務</b>：不與委託人簽訂委託契約、不居間或代理買賣、不收取或分配任何服務報酬。依不動產經紀業管理條例第 4、5、32 條，經營仲介業務須為經許可之經紀業；平台只提供資訊整理、刊登版位與夥伴配對工具。</li>
+<li>物件、客需與夥伴資料由刊登人及其所屬經紀業提供並負法律責任；平台未查證其內容，不擔保正確性、完整性或交易結果。</li>
+<li>開發案進度、行情與評分為公開資料整理與一般性分析，不構成投資建議；請以主管機關公告、謄本與實地查證為準。</li></ul>
+<h2>二、刊登規範</h2><ul>
+<li><b>經紀人員刊登物件</b>：須所屬經紀業已與委託人簽訂委託契約書後方得刊登，內容應與事實相符，並註明經紀業名稱（第 21 條第 1、2 項）；經紀業刊登之廣告稿依第 22 條應由經紀人簽章，請依所屬經紀業內部流程辦理。</li>
+<li><b>地主自售</b>：限所有權人或經其同意者刊登，並標示為地主自售。</li>
+<li>成交、委託終止或價格變動時，刊登人應立即下架或更正；售出未下架屬廣告不實。物件上架 {LIST_DAYS_TXT}後自動下架，可於夥伴後台續刊。</li>
+<li>不得刊登：未經委託之物件、虛偽或引人錯誤之價格、面積、分區或開發資訊（公平交易法第 21 條）、他人個人資料（地號以外之屋主姓名電話等）、與土地無關之商品。</li>
+<li>客需僅可填寫條件，不得填寫買方姓名、電話或身分資料。</li>
+<li>經回報或查證違反規範者，平台得逕行下架、扣除積分或停權。<a href="/listings/">物件頁</a>每筆皆有「回報」功能。</li></ul>
+<h2>三、夥伴與積分條款</h2><ul>
+<li>夥伴登錄免費。經紀人員須填寫所屬經紀業名稱與證照字號，平台核對後公開於夥伴名錄。</li>
+<li>積分僅用於平台內等級與曝光權益，<b>不得兌換現金、商品或服務報酬，不得轉讓</b>；平台不設推薦下線獎金。</li>
+<li>夥伴間合作成交之服務報酬，由雙方所屬經紀業依合作契約及內政部報酬標準自行處理，平台不經手、不分配（第 19 條）。</li>
+<li>以不實刊登、重複或虛假配對取得之積分，平台得收回；積分規則調整時公告於<a href="/partners/">夥伴計畫</a>頁。</li></ul>
+<h2 id="privacy">四、隱私權告知（個人資料保護法第 8 條）</h2>
+<div class="scroll"><table><tbody>
+<tr><td><b>蒐集者</b></td><td>{OPN}</td></tr>
+<tr><td><b>蒐集目的</b></td><td>夥伴身分核對與名錄、物件與客需刊登、配對通知、積分管理、地主與買方需求轉介、平台聯繫與資訊安全。</td></tr>
+<tr><td><b>個人資料類別</b></td><td>姓名、手機、LINE ID、Email、所屬經紀業或事務所、證照字號、服務縣市、表單內您提供的物件或需求說明。</td></tr>
+<tr><td><b>利用期間、地區、對象與方式</b></td><td>期間：至您請求刪除或平台終止服務為止，物件下架後保存 1 年以備查證。地區：臺灣，資料存放於 Google 雲端服務（可能位於境外伺服器）。對象：平台；標示「將公開」之欄位公開於網站；需求轉介經您勾選同意後提供給 1–3 位已核對夥伴。方式：電子檔案處理、網站公開、Email 通知。</td></tr>
+<tr><td><b>您的權利</b></td><td>依個資法第 3 條，您可請求查詢、閱覽、製給複本、補充或更正、停止蒐集處理利用、刪除。請透過<a href="{e(CFG.get('operator_contact', '/submit/'))}">聯絡平台</a>表單提出。</td></tr>
+<tr><td><b>不提供的影響</b></td><td>您可自由選擇是否提供；未提供必填欄位將無法完成登錄、刊登或需求轉介。</td></tr></tbody></table></div>
+<h2>五、法源</h2><ul>{''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{t}</a>（全國法規資料庫）</li>' for t, u in LAWS)}</ul>
+<p class="note">本規範依撰寫時之法規整理，非法律意見；法規如有修正以最新條文為準。最後更新：{TODAY}。</p></div></section>"""
+write('/legal/', page('/legal/', f'平台規範與隱私權告知｜{BRAND}', f'{BRAND}平台定位、物件刊登規範（不動產經紀業管理條例第 21 條）、夥伴積分條款與個人資料保護法第 8 條告知事項。', legal, [cld]), prio='0.3')
 
 # ===== 關於 =====
 cb, cld = crumbs([('首頁', '/'), ('關於與免責聲明', None)])
-write('/about/', page('/about/', f'關於{BRAND}與免責聲明', f'{BRAND}由{CFG.get("broker_name")}經營，整理全台農地開發資訊。',
+write('/about/', page('/about/', f'關於{BRAND}與免責聲明', f'{BRAND}是給各縣市區段徵收與土地開發從業人員的資訊與協作平台。',
                       f'<section class="band"><div class="wrap article" style="max-width:860px">{cb}<h1>關於{e(BRAND)}</h1>'
-                      f'<p>{e(BRAND)}由{e(CFG.get("broker_name"))}經營，專注南彰化與全台開發題材農地。我們整理政府公開資料與新聞報導，追蹤區段徵收、特定區與產業園區的進度，並每月更新。</p>'
-                      f'<h2>聯絡我們</h2><ul>{contact_html() or "<li>請透過<a href=/submit/>委託表單</a>與我們聯繫。</li>"}</ul><p>{broker_line()}</p>'
-                      '<h2>免責聲明</h2><p>本網站內容為資訊整理與一般性分析，不構成投資建議。開發案範圍、期程、分區與價格請以主管機關公告、都市計畫書圖、土地登記謄本與實價登錄為準。潛力分數與基期等級為平台初步判斷，可能與實際情況不同。</p>'
+                      f'<p>{e(BRAND)}是給各縣市經營區段徵收前、中、後期的土地開發與仲介從業人員使用的資訊與協作平台。我們整理全台 {len(P)} 個區段徵收、特定區、新訂擴大都市計畫與產業園區的政府出處、進度、實價登錄行情與可行性風險評分，每月更新；夥伴可以刊登物件、登錄客需、跨縣市配對，並依公開的<a href="/partners/">積分規則</a>累積等級與曝光。</p>'
+                      f'<p>{broker_line()}</p>'
+                      f'<h2>聯絡平台</h2><ul>{contact_html()}</ul>'
+                      '<h2>免責聲明</h2><p>本網站內容為資訊整理與一般性分析，不構成投資建議。開發案範圍、期程、分區與價格請以主管機關公告、都市計畫書圖、土地登記謄本與實價登錄為準。評分為平台初步判斷，可能與實際情況不同。物件與客需由刊登人負責，平台未查證內容、不參與交易。</p>'
                       '<p>新聞連結指向原始媒體，著作權屬原媒體所有，本站僅摘要重點並附原文連結。</p></div></section>', [cld], active=None), prio='0.3')
+
 
 # ===== 互動工具（原單頁應用） =====
 app = open(D('src/app.html'), encoding='utf-8').read()
@@ -1290,27 +1459,27 @@ rep('<a class="logo" href="#home">', '<a class="logo" href="/">')
 app = re.sub(r'<a class="logo" href="/"><svg.*?</svg>', lambda m: '<a class="logo" href="/">' + LOGO, app, count=1, flags=re.S)
 app = app.replace('<b>地未來</b>', '<b>' + BRAND + '</b>')
 rep('<a href="#home">首頁</a>', '<a href="/">← 網站首頁</a><a href="#home">工具首頁</a>')
-rep('<a href="#post">我要刊登</a>', '<a href="/submit/">委託刊登</a>')
+rep('<a href="#post">我要刊登</a>', '<a href="/submit/">刊登物件</a>')
 h0 = app.index('<header>'); h1 = app.index('</header>', h0) + len('</header>')
 TOOLNAV = '<div class="band" style="padding-top:18px;padding-bottom:0"><div class="wrap"><div class="chips" role="tablist" aria-label="工具"><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#map">開發地圖</a><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#report">潛力報告</a><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#calc">價差試算</a><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="#listings">物件列表</a></div></div></div>'
 app = app[:h0] + site_header(None) + TOOLNAV + app[h1:]
 app = app.replace("const h=(location.hash||'#home').slice(1);let v=VIEWS.includes(h)?h:'home';", "const h=(location.hash||'#map').slice(1);let v=VIEWS.includes(h)?h:'map';")
 app = app.replace("document.querySelectorAll('#nav a')", "document.querySelectorAll('.chips[role=tablist] a')")
 a0 = app.index('<!-- 刊登 -->'); a1 = app.index('<!-- 徵收與重劃 -->')
-app = app[:a0] + '<section class="view band" id="v-post"><div class="wrap"><h2>委託刊登</h2><p class="muted">刊登與找地需求請使用網站表單。</p><a class="btn acc" href="/submit/">前往委託表單</a><div id="myListings"></div></div></section>\n' + app[a1:]
+app = app[:a0] + '<section class="view band" id="v-post"><div class="wrap"><h2>刊登物件</h2><p class="muted">刊登物件與登錄客需請使用網站刊登頁。</p><a class="btn acc" href="/submit/">前往刊登頁</a><div id="myListings"></div></div></section>\n' + app[a1:]
 d0 = app.index('const DEMO=['); d1 = app.index('];', d0)
 app = app[:d0] + 'const DEMO=[' + app[d1:]
 b0 = app.index('/* 資料庫：會員刊登與詢問 */'); b1 = app.index('function renderMine(')
 b2 = app.index('\n', b1)
 app = app[:b0] + """/* 物件資料：讀取 /data/listings.json */
 function renderMine(){}
-async function initDb(){try{const r=await fetch('/data/listings.json',{cache:'no-store'});const a=await r.json();MEMBER=(Array.isArray(a)?a:[]).filter(it=>it&&isFinite(+it.lat)&&isFinite(+it.lng)&&+it.area>0).map(it=>({...it,id:String(it.id||'')}));$('#dbNote').textContent=MEMBER.length?`目前上架 ${MEMBER.length} 筆。`:'物件陸續上架中，委託刊登請填網站表單。';refresh()}catch(e){$('#dbNote').textContent='物件資料暫時無法載入。'}}""" + app[b2:]
+async function initDb(){try{const r=await fetch('/data/listings.json',{cache:'no-store'});const a=await r.json();MEMBER=(Array.isArray(a)?a:[]).filter(it=>it&&isFinite(+it.lat)&&isFinite(+it.lng)&&+it.area>0).map(it=>({...it,id:String(it.id||'')}));$('#dbNote').textContent=MEMBER.length?`目前上架 ${MEMBER.length} 筆。`:'物件請到「物件與客需」頁查看。';refresh()}catch(e){$('#dbNote').textContent='物件資料暫時無法載入。'}}""" + app[b2:]
 rep("$('#pCounty').innerHTML=counties.map(c=>`<option>${c}</option>`).join('');", '')
 app = app.replace('<a href="${esc(u)}">', '<a href="${esc(u)}" target="_blank" rel="nofollow noopener noreferrer">').replace('<a href="${esc(p.src)}">', '<a href="${esc(p.src)}" target="_blank" rel="nofollow noopener noreferrer">')
 rep("fetch('news.json'", "fetch('/data/news.json'")
 rep("'<span class=\"tag\" style=\"background:var(--rice);color:#1b2a12\">會員刊登</span>'", "'<span class=\"tag\" style=\"background:var(--rice);color:#1b2a12\">委託物件</span>'")
 rep('${l.demo?\'<p class="note">示範物件，數字僅供展示功能，並非真實委託。</p>\':`<p class="note">由會員刊登，平台未審核。聯絡：${esc(l.contact)}</p>`}',
-    '<p class="note">委託物件，資訊以現況與謄本為準。</p>')
+    '<p class="note">物件由刊登人負責，資訊以現況與謄本為準。</p>')
 i0 = app.index('<div class="card" style="margin-top:16px"><h3>對這塊地有興趣？</h3>'); i1 = app.index('</div></div></div>`;', i0)
 app = app[:i0] + '<div class="card" style="margin-top:16px"><h3>對這塊地有興趣？</h3><a class="btn acc" href="/submit/?listing=${encodeURIComponent(l.id)}">填寫詢問表單</a>' + app[i1:]
 rep('每筆物件會自動算出離最近開發案的距離。標「示範」的物件只用來展示功能；標「會員刊登」的物件由刊登者提供，平台尚未審核，交易前請自行查證謄本與地籍圖。',
