@@ -37,6 +37,7 @@ def main():
     seasons = [f'{y}S{q}' for y in range(roc - 7, roc + 1) for q in range(1, 5)]
     seasons = [s for s in seasons if (int(s[:-2]), int(s[-1])) <= (roc, (today.month - 1) // 3 + 1)]
     counties = sorted({c for c, _ in PT.values()})
+    nowym = today.year * 100 + today.month
     R, ok, fail = {}, 0, 0
     try:  # 先試一檔：連不到就立刻結束，不浪費執行時間
         get(seasons[-2], 'N')
@@ -69,7 +70,7 @@ def main():
                     ym = (int(d[:-4]) + 1911) * 100 + int(d[-4:-2])
                 except Exception:
                     continue
-                if area < 30 or tot <= 0: continue
+                if area < 30 or tot <= 0 or not (201001 <= ym <= nowym) or not 1 <= ym % 100 <= 12: continue
                 R.setdefault((c, g(r, '鄉鎮市區')), {})[g(r, '編號') or f'{d}{tot}{area}'] = (ym, tot / area * 3.30579, area, 1 if urb else 0)
     print(f'下載成功 {ok} 檔、失敗 {fail} 檔，有效筆數 {sum(len(v) for v in R.values())}')
     if ok < len(counties) * 8:
