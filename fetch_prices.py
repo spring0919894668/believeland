@@ -27,7 +27,7 @@ BAD = re.compile('親友|特殊關係|持分|共有|地上物|法拍|畸零|道�
 
 def get(season, c):
     req = urllib.request.Request(URL.format(s=season, c=c), headers={'User-Agent': 'Mozilla/5.0 believeland-prices'})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=40) as r:
         return r.read().decode('utf-8-sig', 'replace')
 
 
@@ -38,11 +38,19 @@ def main():
     seasons = [s for s in seasons if (int(s[:-2]), int(s[-1])) <= (roc, (today.month - 1) // 3 + 1)]
     counties = sorted({c for c, _ in PT.values()})
     R, ok, fail = {}, 0, 0
-    for c in counties:
-        for s in seasons:
-            try:
-                txt = get(s, c)
-            except Exception as ex:
+    try:  # 先試一檔：連不到就立刻結束，不浪費執行時間
+        get(seasons[-2], 'N')
+    except Exception as ex:
+        print('無法連線實價登錄網站：', ex); sys.exit(1)
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(c, s) for c in counties for s in seasons]
+    def dl(cs):
+        try: return cs, get(cs[1], cs[0])
+        except Exception: return cs, None
+    with ThreadPoolExecutor(6) as ex:
+        got = list(ex.map(dl, jobs))
+    for (c, s), txt in got:
+            if txt is None:
                 fail += 1
                 continue
             rows = list(csv.reader(io.StringIO(txt)))
