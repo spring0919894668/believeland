@@ -143,6 +143,70 @@ def score_card(p, full=True):
             f'<p class="note">每項 1–5 分，加總換算 0–100。規則全部公開於<a href="/guide/risk/">農地開發潛力評估指南</a>；分數依公開資料判斷，不是投資建議，請搭配實價登錄、謄本與現勘。</p></section>')
 
 
+# ===== 實價登錄農地行情 =====
+PRICES = json.load(open(D('data/prices.json'), encoding='utf-8')) if os.path.exists(D('data/prices.json')) else {'_meta': {}, 'p': {}}
+PHALF = PRICES['_meta'].get('halves', [])
+PTOWN = {'tyaero': '大園區・蘆竹區', 'tamsui': '淡水區', 'fengjiang': '五股・泰山・新莊', 'puqian': '板橋區・中和區', 'bitan': '新店區', 'ankeng': '新店區',
+         'shulin': '樹林區', 'shezi': '士林區', 'beishike': '北投區・士林區', 'taizhi': '竹北市・芎林鄉', 'hsp3': '竹東鎮・芎林鄉', 'mlhsr': '後龍鎮',
+         'ylhsr': '宜蘭市', 'jiude': '烏日區', 'qianzhu': '烏日區', 'xinan': '烏日區', 'xiatian': '大里區', 'tucheng': '大里區', 'shengang': '神岡區',
+         'tanzi': '潭子區', 'chhsr': '田中鎮', 'ylic': '溪湖鎮・埔心鄉', 'chic': '彰化市・和美・花壇・秀水', 'shuiwujin': '鹿港鎮・秀水鄉', 'chcity': '彰化市',
+         'erlin': '二林鎮・芳苑鄉', 'zhongxing': '南投市', 'mailiao': '麥寮鄉', 'huwei': '虎尾鎮', 'huwei2': '虎尾鎮', 'cyseat': '太保市・朴子市',
+         'machouhou': '鹿草鄉', 'jiabei': '嘉義市', 'cyind': '嘉義市', 'nanke': '善化・新市・安定', 'tntech': '中西區', 'shalun': '歸仁區',
+         'qiaotou': '橋頭區・燕巢區', 'ns3': '橋頭區・楠梓區', 'dashe': '大社區', 'nuk': '楠梓區', 'k205': '鳳山區', 'pthsr': '屏東市',
+         'hualien': '花蓮市・吉安鄉', 'taitung': '臺東市'}
+
+
+def price_stats(pid):
+    d = PRICES['p'].get(pid)
+    if not d: return None
+    w = d['w']
+    n0, m0 = w['w0'][0], w['w0'][1]
+    ok = lambda k: n0 >= 10 and w[k][0] >= 10 and w[k][1] > 0
+    ch = lambda k: round((m0 / w[k][1] - 1) * 100, 1) if ok(k) else None
+    c1, c3, c5 = ch('w1'), ch('w3'), ch('w5')
+    cagr = round(((m0 / w['w5'][1]) ** (1 / 5) - 1) * 100, 1) if c5 is not None else None
+    vol = round((n0 / w['w5'][0] - 1) * 100) if w['w5'][0] >= 10 else None
+    lvl = '充足' if n0 >= 30 else '偏少' if n0 >= 10 else '不足'
+    if n0 < 10: read = '近 12 個月農地成交不到 10 筆，行情參考性低，請以個案議價與鑑價為準。'
+    elif c5 is None: read = '早期成交筆數不足，無法計算 5 年漲幅，僅供近期價位參考。'
+    elif c5 >= 30 and c1 is not None and c1 < 0: read = '5 年漲幅明顯，但近 1 年已回落：題材大多已反映，市場進入量縮整理，宜等待回檔、分批議價，不追高。'
+    elif c5 >= 30: read = '5 年漲幅明顯且近 1 年仍未轉弱：利多正在反映中，追價須設定上限並確認範圍內外位置。'
+    elif c5 >= 10: read = '5 年溫和上漲，年化漲幅約與通膨加地價稅持有成本相當，屬穩健型，適合長期持有或自用。'
+    elif c5 > -10: read = '5 年價格大致持平：開發題材尚未明顯反映到農地價格，若計畫進度確實推進，屬可觀察的低基期區。'
+    else: read = '5 年價格下跌：區域農地需求偏弱或過去有炒作後回落，須特別確認計畫是否延宕、範圍是否縮減。'
+    if n0 >= 10 and ((c1 is not None and abs(c1) >= 40) or (c5 is not None and c5 >= 100)): read += '漲跌幅特別大，可能是成交位置組成改變（例如較多臨路或近市區土地成交），請以個案比價確認。'
+    if vol is not None and vol <= -40 and n0 >= 10: read += f'成交量比 5 年前少約 {-vol}%，流動性下降，出場時間可能拉長。'
+    return {'n0': n0, 'm0': m0, 'p25': w['w0'][2], 'p75': w['w0'][3], 'w': w, 'c1': c1, 'c3': c3, 'c5': c5, 'cagr': cagr, 'vol': vol,
+            'lvl': lvl, 'read': read, 'h': d['h'], 'area': d['area'], 'town': PTOWN.get(pid, '')}
+
+
+pct = lambda v: '—' if v is None else f'<b style="color:{"var(--post)" if v >= 0 else "var(--acc)"}">{v:+.1f}%</b>'
+WLAB = [('w0', '近 12 個月', '2025/07–2026/06'), ('w1', '1 年前', '2024/07–2025/06'), ('w3', '3 年前', '2022/07–2023/06'), ('w5', '5 年前', '2020/07–2021/06')]
+
+
+def price_block(p, full=True):
+    S = price_stats(p['id'])
+    if not S or S['n0'] + sum(S['w'][k][0] for k in ('w1', 'w3', 'w5')) == 0:
+        return (f'<section class="pblock" id="price"><h2>周邊農地行情（實價登錄）</h2><p class="note">{e(S["town"] if S else p["town"])}近 6 年實價登錄查無符合條件的農地買賣（多為都市計畫住商區），'
+                f'行情請參考鄰近行政區或個案鑑價。<a href="/guide/prices/">分析方法</a></p></section>') if full else ''
+    town = S['town']
+    kp = (f'<div class="sc-top"><div><span class="small muted">近 12 個月中位數</span><b>{S["m0"]:,}<small> 元/坪</small></b></div>'
+          f'<div><span class="small muted">1 年</span>{pct(S["c1"])}</div><div><span class="small muted">3 年</span>{pct(S["c3"])}</div>'
+          f'<div><span class="small muted">5 年</span>{pct(S["c5"])}</div></div>')
+    if not full:
+        return f'<div class="scard">{kp}<p class="small" style="margin:8px 0 0">{e(S["read"])}</p><p class="note">{e(town)}農地，近 12 個月 {S["n0"]} 筆。<a href="/project/{p["id"]}/#price">看走勢圖</a>・<a href="/guide/prices/">分析方法</a></p></div>'
+    rows = ''.join(f'<tr><td>{lab}<br><span class="small muted">{per}</span></td><td class="n">{S["w"][k][0]}</td><td class="n">{S["w"][k][1]:,}</td>'
+                   f'<td class="n small">{S["w"][k][2]:,}–{S["w"][k][3]:,}</td><td class="n">{"—" if k == "w0" else pct(S["c" + k[1]])}</td></tr>'
+                   if S['w'][k][0] else f'<tr><td>{lab}<br><span class="small muted">{per}</span></td><td class="n">0</td><td colspan="3" class="muted small">無成交</td></tr>' for k, lab, per in WLAB)
+    trend = IG.ig_price_trend(p['name'], PHALF, S['h'], town)
+    cg = f'5 年年化約 <b>{S["cagr"]:+.1f}%</b>。' if S['cagr'] is not None else ''
+    return (f'<section class="pblock" id="price"><h2>周邊農地行情（實價登錄）</h2>{kp}'
+            f'<p><b>行情解讀：</b>{e(S["read"])}{cg}</p>{trend}'
+            f'<div class="scroll"><table class="ptab"><thead><tr><th>期間</th><th>筆數</th><th>中位數 元/坪</th><th>中間 50% 價格帶</th><th>至今漲跌</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="note">範圍：{e(p["county"])}{e(town)}全鄉鎮的農牧用地與都市計畫農業區土地買賣，已排除親友、特殊關係、持分、地上物、法拍等交易；成交面積中位數約 {S["area"] / 3.3058:,.0f} 坪。'
+            f'行情為鄉鎮平均，<b>計畫範圍內、臨路、面寬好的土地通常明顯高於中位數</b>；樣本{S["lvl"]}。<a href="/guide/prices/">分析方法與全台比較</a></p></section>')
+
+
 def plan_radius(p):
     m = re.search(r'([\d,\.]+)\s*公頃', p.get('area', ''))
     if not m: return 800, False
@@ -192,7 +256,7 @@ EXTRA_CSS += IG.CSS + '''
 .related{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}.related h2{font-size:22px}
 .ctab{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--field);color:var(--fieldInk);border-radius:16px;padding:18px 22px;margin-top:28px}.ctab h3{margin:0}.ctab p{margin:4px 0 0;opacity:.85}
 .gcard{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;align-items:start}.gcard .gi{grid-row:span 2;width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center}.gcard h3{margin:0}
-.cols>div>h2{margin-top:28px}.locator{max-width:340px;margin:0}.ev7 li{grid-template-columns:44px 1fr;align-items:start}.ev7 .small{display:block;margin-top:4px}.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.sc-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sc-top>div b{display:block;font-size:34px;font-weight:900;line-height:1}.sc-q{padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;font-size:14px}.t-post{background:var(--post)}.t-mid{background:var(--mid)}.t-pre{background:var(--pre)}.t-acc{background:var(--acc)}.sct td{vertical-align:middle}@media(max-width:640px){.sct td:nth-child(3),.sct th:nth-child(3){display:none}.sct td:first-child{white-space:nowrap}}.sbar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line)}.sbar i{display:block;height:100%;border-radius:4px}.rangefig img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;border:1px solid var(--line)}.ucard{display:flex;flex-direction:column;gap:8px}.ucard h3{margin:2px 0 0}.ucard>.tag{align-self:flex-start}.ucard .who{border-top:1px dashed var(--line);padding-top:8px;font-size:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs a{flex:1 1 220px;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}.tabs a.on{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}.tabs b{display:block;font-size:17px}.fsec{grid-column:1/-1;font-size:16px;font-weight:900;margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}.colhead{grid-template-columns:minmax(0,1fr) 340px}@media(max-width:860px){.colhead{grid-template-columns:minmax(0,1fr)}}
+.cols>div>h2{margin-top:28px}.locator{max-width:340px;margin:0}.ev7 li{grid-template-columns:44px 1fr;align-items:start}.ev7 .small{display:block;margin-top:4px}.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.sc-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sc-top>div b{display:block;font-size:34px;font-weight:900;line-height:1}.sc-q{padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;font-size:14px}.t-post{background:var(--post)}.t-mid{background:var(--mid)}.t-pre{background:var(--pre)}.t-acc{background:var(--acc)}.sct td{vertical-align:middle}.pblock{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.pblock h2{margin-top:0}.sc-top b small{font-size:13px;font-weight:400}.ptab td.n,.ptab th{white-space:nowrap}.t-gray{background:#8a948c}.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}@media(max-width:640px){.sct td:nth-child(3),.sct th:nth-child(3){display:none}.sct td:first-child{white-space:nowrap}}.sbar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line)}.sbar i{display:block;height:100%;border-radius:4px}.rangefig img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;border:1px solid var(--line)}.ucard{display:flex;flex-direction:column;gap:8px}.ucard h3{margin:2px 0 0}.ucard>.tag{align-self:flex-start}.ucard .who{border-top:1px dashed var(--line);padding-top:8px;font-size:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs a{flex:1 1 220px;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}.tabs a.on{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}.tabs b{display:block;font-size:17px}.fsec{grid-column:1/-1;font-size:16px;font-weight:900;margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}.colhead{grid-template-columns:minmax(0,1fr) 340px}@media(max-width:860px){.colhead{grid-template-columns:minmax(0,1fr)}}
 '''
 GSC = (f'<meta name="google-site-verification" content="{e(CFG["gsc_verify"])}">\n' if CFG.get('gsc_verify') else '') + (f'<meta name="msvalidate.01" content="{e(CFG["bing_verify"])}">\n' if CFG.get('bing_verify') else '')
 NAV = [('/', '全台動態儀表板'), ('/projects/', '開發案總覽'), ('/column/', '相信土地專欄'), ('/listings/', '在售農地'), ('/guide/', '投資指南'), ('/submit/', '我要刊登')]
@@ -302,7 +366,7 @@ def related(items, title='延伸閱讀'):
     return f'<nav class="related" aria-label="{e(title)}"><h2>{e(title)}</h2><div class="pgrid">' + ''.join(f'<a class="pcard" href="{h}"><h3>{e(t)}</h3><p class="small muted" style="margin:0">{e(s)}</p></a>' for h, t, s in items) + '</div></nav>'
 
 
-GUIDE_IC = {'/guide/expropriation/': 'grid', '/guide/risk/': 'scale', '/guide/tax/': 'coin', '/guide/family-office/': 'people'}
+GUIDE_IC = {'/guide/expropriation/': 'grid', '/guide/risk/': 'scale', '/guide/tax/': 'coin', '/guide/family-office/': 'people', '/guide/prices/': 'tag'}
 
 
 # ---------- 台灣地圖（SVG） ----------
@@ -535,7 +599,8 @@ ranked_news = sorted(((p, it) for p in P for it in news_of(p['id'])), key=lambda
 GUIDES_HOME = [('/guide/expropriation/', '區段徵收七步驟與三種開發方式', '一塊地最後變成什麼？用 100 格方塊看懂領回比例。'),
                ('/guide/risk/', '開發潛力怎麼評估？', '7 個要點、進場時機，45 案可行性與風險分數一次看。'),
                ('/guide/tax/', '農地稅負一張圖', '持有、徵收、抵價地、建地四階段的稅負與 5 年列管。'),
-               ('/guide/family-office/', '家族傳承怎麼配置農地', '給代書、會計師與家辦的三層配置與傳承順序。')]
+               ('/guide/family-office/', '家族傳承怎麼配置農地', '給代書、會計師與家辦的三層配置與傳承順序。'),
+               ('/guide/prices/', '各開發區農地行情', '實價登錄 1、3、5 年漲跌，哪裡漲多、哪裡仍在低基期。')]
 rows = ''
 for p in sorted(P, key=lambda p: dkey((news_of(p['id']) or [{}])[0].get('date')), reverse=True):
     n = news_of(p['id'])
@@ -683,6 +748,7 @@ for p in P:
 <h2>重點事實</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in p['facts'])}</ul>
 {f'<div class="risk"><b>風險提示：</b>{e(p["risk"])}</div>' if p.get('risk') else ''}
 {score_card(p)}
+{price_block(p)}
 <h2>政府出處</h2>{gov_html}
 <h2>相關新聞</h2>{news_html(n)}
 <p class="note">新聞每月 1 日自動更新；新聞來源：<a href="{e(safe_url(p['src']))}" target="_blank" rel="nofollow noopener noreferrer">{e(p['srcN'])}</a></p>
@@ -740,7 +806,7 @@ def column_page(p, c):
     body = f"""<section class="band"><div class="wrap article">
 {hero(cb, f'{tag(p)} 相信土地專欄・{e(p["county"])}{e(p["town"])}・資料更新 {e(upd)}', c['t'], c['d'])}
 <div class="tldr"><b>重點摘要</b><ul>{''.join(f'<li>{e(x)}</li>' for x in c['k'])}</ul></div>
-<div class="cols colhead"><div>{tbl}{score_card(p, False)}</div>{loc}</div>
+<div class="cols colhead"><div>{tbl}{score_card(p, False)}{price_block(p, False)}</div>{loc}</div>
 {range_fig(p, compact=True)}
 {secs}
 <h2>給從業人員的評估清單</h2><ol>{pro}</ol>
@@ -788,10 +854,11 @@ write('/column/', page('/column/', f'相信土地專欄：全台區段徵收與�
 GUIDES = [('/guide/expropriation/', '區段徵收、市地重劃、農地重劃差在哪？', '一次看懂三種土地開發方式的法源、領回比例、增值空間與風險，以及區段徵收的七個步驟。'),
           ('/guide/risk/', '農地開發潛力評估：7 個要點、進場時機與 45 案可行性風險評分', '怎麼判斷農地開發潛力？該在哪個階段投入？用公開的 10 項計分規則，替全台開發案評估可行性與風險。'),
           ('/guide/tax/', '農地稅負一張圖：土增稅、遺產贈與稅與 5 年列管', '持有、被徵收、領回抵價地、變更為建地四個階段的稅負，以及遺贈稅級距與 5 年列管圖解。'),
-          ('/guide/family-office/', '家族辦公室與資產傳承：高資產客戶的農地長期佈局', '寫給代書、會計師、財務顧問與家族辦公室：農地在傳承配置中的角色、持有結構、稅負時間軸、贈與與繼承順序，以及 2026 年特留分修法後的遺囑安排。')]
+          ('/guide/family-office/', '家族辦公室與資產傳承：高資產客戶的農地長期佈局', '寫給代書、會計師、財務顧問與家族辦公室：農地在傳承配置中的角色、持有結構、稅負時間軸、贈與與繼承順序，以及 2026 年特留分修法後的遺囑安排。'),
+          ('/guide/prices/', '各開發區農地行情：實價登錄 1 年、3 年、5 年價格變化', f'依內政部實價登錄開放資料，整理全台 45 個開發案所在鄉鎮的農地成交單價中位數、價格帶與 1、3、5 年漲跌，提供進場時機參考。')]
 cb, cld = crumbs([('首頁', '/'), ('投資指南', None)])
 write('/guide/', page('/guide/', f'農地投資指南：區段徵收、風險、稅負與傳承圖解｜{BRAND}', '用相信土地圖解看懂區段徵收七步驟、三種開發方式、外溢圈、農地稅負時間軸、5 年列管與家族傳承配置。',
-                      f'<section class="band"><div class="wrap">' + hero(cb, '投資指南・圖解', '農地投資指南', '四篇圖解，從開發方式、風險、稅負到家族傳承，先看懂觀念再看案子。') + '<div class="pgrid" style="margin-top:16px">' +
+                      f'<section class="band"><div class="wrap">' + hero(cb, '投資指南・圖解', '農地投資指南', '五篇圖解，從開發方式、風險、行情、稅負到家族傳承，先看懂觀念再看案子。') + '<div class="pgrid" style="margin-top:16px">' +
                       ''.join(f'<a class="pcard gcard" href="{h}"><span class="gi">{IG.icon_svg(GUIDE_IC[h], 26, "#fff")}</span><h3>{e(t)}</h3><p class="muted small" style="margin:0">{e(d)}</p></a>' for h, t, d in GUIDES) + '</div></div></section>',
                       [cld], active='/guide/', og=og('guide', '農地投資指南', '區段徵收・風險・稅負・傳承圖解')), prio='0.7')
 
@@ -896,6 +963,80 @@ article('/guide/risk/', '農地開發潛力評估：7 個要點、進場時機�
 <p class="note">本評估依公開資料整理，分數會隨審議進度與新聞每月更新；不構成投資建議。實際交易請查謄本、實價登錄並現勘，必要時洽地政士與估價師。</p>""",
         [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in EV_FAQ]}],
         tldr=['7 個要點：政策層級、法定程序、地主共識、環境限制、產業動能、價格基期、範圍內外。', '主要佈局窗口在七步驟的第 2–5 步：確定性提升、價格仍有空間；第 1 步以前是長線卡位。', f'每案 10 個子項計分，全台 {len(P)} 案的可行性與風險分數、依據全部公開。'])
+
+# ----- 農地行情指南 -----
+def price_tag(S):
+    if not S or S['n0'] < 10: return ('樣本不足', 'gray')
+    c5, c1 = S['c5'], S['c1']
+    if c5 is None: return ('僅近期價位', 'gray')
+    if c5 >= 30 and c1 is not None and c1 < 0: return ('漲多回檔', 'mid')
+    if c5 >= 30: return ('持續上漲', 'acc')
+    if c5 >= 10: return ('溫和上漲', 'post')
+    if c5 > -10: return ('持平・低基期', 'pre')
+    return ('下跌', 'gray')
+
+
+cgx = lambda S: '—' if S['cagr'] is None else f"{S['cagr']:+.1f}%"
+_PS = [(p, price_stats(p['id'])) for p in P]
+_grp = {}
+for p, S in _PS:
+    if S and S['n0']: _grp.setdefault((p['county'], S['town']), []).append((p, S))
+_crow = []
+for (c, t), L in _grp.items():
+    S = L[0][1]
+    lab = f'{c[:2]}{t.replace("・", "")[:7]}' + (f'（{len(L)} 案）' if len(L) > 1 else '')
+    _crow.append((lab, S['c5'], S['c3'], S['c1'], f'/project/{L[0][0]["id"]}/#price'))
+_crow.sort(key=lambda r: (r[1] is None, -(r[1] or 0)))
+_c5s = sorted(r[1] for r in _crow if r[1] is not None)
+_up = sum(1 for v in _c5s if v >= 10); _flat = sum(1 for v in _c5s if -10 < v < 10); _dn = sum(1 for v in _c5s if v <= -10)
+_med5 = _c5s[len(_c5s) // 2] if _c5s else 0
+_c1s = sorted(r[3] for r in _crow if r[3] is not None)
+_neg1 = sum(1 for v in _c1s if v < 0)
+_ptbl = ''.join(
+    f'<tr><td><a href="/project/{p["id"]}/#price">{e(p["name"])}</a><br><span class="small muted">{e(p["county"])}{e(S["town"])}</span></td>'
+    f'<td>{STAGE[stage_of(p["step"])]}</td><td class="n">{S["n0"]}</td><td class="n">{S["m0"]:,}</td><td class="n">{pct(S["c1"])}</td><td class="n">{pct(S["c3"])}</td><td class="n">{pct(S["c5"])}</td>'
+    f'<td class="n">{cgx(S)}</td><td><span class="sc-q t-{price_tag(S)[1]}" style="font-size:12px;padding:3px 8px;white-space:nowrap">{price_tag(S)[0]}</span></td></tr>'
+    if S and S['n0'] else f'<tr><td><a href="/project/{p["id"]}/">{e(p["name"])}</a><br><span class="small muted">{e(p["county"])}{e(S["town"] if S else p["town"])}</span></td><td>{STAGE[stage_of(p["step"])]}</td><td class="n">0</td><td colspan="6" class="muted small">近 12 個月無符合條件的農地成交</td></tr>'
+    for p, S in sorted(_PS, key=lambda t: (not (t[1] and t[1]['n0'] >= 10 and t[1]['c5'] is not None), -((t[1] or {}).get('c5') or 0))))
+PFAQ = [('實價登錄的農地行情可以直接拿來估價嗎？', '只能當作區域價格帶。本站統計的是整個鄉鎮的農牧用地與都市農業區中位數，計畫範圍內、臨路、方正、面寬好的土地通常比中位數高很多，偏遠、無路、狹長的則較低；個案仍要看地號、謄本、現況與鑑價。'),
+        ('為什麼用中位數而不是平均？', '農地成交單價差距很大，少數臨路或即將變更的高價交易會把平均拉高。中位數代表「排在中間那一筆」，比較不受極端值影響；本站另外列出 P25–P75 的中間 50% 價格帶。'),
+        ('5 年漲很多的區域還能買嗎？', '要看漲的原因是否已兌現。若開發案已進入工程或配地，價格大多已反映，適合自用或長期持有；若近 1 年轉為下跌且成交量萎縮，代表追價力道減弱，可等回檔再議價。'),
+        ('價格持平的開發區代表有機會嗎？', '可能是低基期，也可能是題材不被市場相信。請搭配開發案頁的可行性與風險評分：可行性高、價格仍持平的區域，才是值得研究的低基期；可行性低的，價格不漲本身就是市場的判斷。'),
+        ('資料多久更新？', '實價登錄每月 1、11、21 日更新；本站依季度開放資料整理，資料涵蓋 2020 年下半年至 2026 年 8 月，統計截至 2026 年 6 月（7–8 月尚未申報完整）。')]
+article('/guide/prices/', GUIDES[-1][1], GUIDES[-1][2], f"""
+<h2>先看結論</h2>
+<div class="kgrid">
+<div class="card"><b style="font-size:30px">{len(_c5s)}</b><p class="small muted" style="margin:0">個鄉鎮有足夠樣本可算 5 年漲跌</p></div>
+<div class="card"><b style="font-size:30px;color:var(--post)">{_up}</b><p class="small muted" style="margin:0">個 5 年上漲 10% 以上</p></div>
+<div class="card"><b style="font-size:30px;color:var(--pre)">{_flat}</b><p class="small muted" style="margin:0">個 5 年大致持平（±10%）</p></div>
+<div class="card"><b style="font-size:30px;color:var(--acc)">{_dn}</b><p class="small muted" style="margin:0">個 5 年下跌 10% 以上</p></div></div>
+<p>全台開發區周邊農地 5 年漲幅的中位數約 <b>{_med5:+.0f}%</b>；但近 1 年有 <b>{_neg1}/{len(_c1s)}</b> 個鄉鎮的成交中位數比前一年低，時間點與 2024 年下半年起的央行信用管制相近，多數農地市場已進入<b>量縮、價格整理</b>的階段。對投資人來說，這代表議價空間變大，但也代表出場需要更長時間。</p>
+{IG.ig_price_change(_crow)}
+<h2>45 案周邊農地行情總表</h2>
+<p class="small muted">點案名可看該案的半年走勢圖。中位數單位：元/坪；「近 12 個月」為 2025/07–2026/06。</p>
+<div class="scroll"><table class="sct ptab"><thead><tr><th>開發案／統計鄉鎮</th><th>階段</th><th>筆數</th><th>中位數</th><th>1 年</th><th>3 年</th><th>5 年</th><th>年化</th><th>型態</th></tr></thead><tbody>{_ptbl}</tbody></table></div>
+<h2>怎麼用行情判斷進場時機？</h2>
+<div class="scroll"><table><thead><tr><th>價格型態</th><th>開發前（步驟 1–2）</th><th>開發中（步驟 3–5）</th><th>開發後（步驟 6–7）</th></tr></thead><tbody>
+<tr><td><b>持平・低基期</b></td><td>市場尚未相信，屬長線卡位；小比例、選外溢圈</td><td><b>最值得研究</b>：確定性提高但價格未動，優先查範圍與配地位置</td><td>開發完成仍不漲，代表需求弱，慎入</td></tr>
+<tr><td><b>溫和上漲</b></td><td>題材開始發酵，留意是否有炒作話術</td><td>正常反映進度，可依里程碑分批</td><td>穩健，適合自用與長期持有</td></tr>
+<tr><td><b>持續上漲</b></td><td>漲在計畫確定前，風險最高；撤案或延宕會回吐</td><td>追價須設上限，比較範圍內外價差</td><td>利多大多已反映，短線空間有限</td></tr>
+<tr><td><b>漲多回檔</b></td><td>先前炒作退燒，等計畫進度再評估</td><td>可等回檔分批議價</td><td>回到合理價時可考慮自用或收租</td></tr></tbody></table></div>
+<h2>五個常見誤判</h2><ol>
+<li><b>拿鄉鎮中位數當個案價格</b>：同一鄉鎮內臨計畫道路與內側農地，單價可差 2–5 倍。</li>
+<li><b>只看漲幅不看筆數</b>：近 12 個月少於 10 筆的區域，一兩筆高價交易就能讓漲幅失真，本站一律標「樣本不足」。</li>
+<li><b>忽略成交量</b>：價格沒跌但成交量腰斬，代表買方觀望，實際出場價可能低於帳面行情。</li>
+<li><b>把持分交易算進來</b>：持分、共有、親友間交易單價常明顯偏離，本站已排除。</li>
+<li><b>用總價比較</b>：農地面積差異大，請一律用元/坪比較，並同時看面積級距（小面積單價通常較高）。</li></ol>
+<h2>資料與方法</h2><ul class="facts small">
+<li>來源：<a href="https://plvr.land.moi.gov.tw/DownloadOpenData" target="_blank" rel="noopener">內政部不動產成交案件實際資訊資料供應系統</a>，2020 年第 2 季至 2026 年第 3 季（民國 109S2–115S3）不動產買賣開放資料。</li>
+<li>範圍：各開發案所在鄉鎮市區的「土地」交易，非都市土地限農牧用地、都市土地限農業區；嘉義市、臺東市以全市計。同鄉鎮的開發案（如烏日 3 案、大里 2 案、新店 2 案）共用同一組行情。</li>
+<li>排除：備註含親友、特殊關係、持分、共有、地上物、法拍、畸零地、道路用地等特殊交易；同一交易編號重複者去重。</li>
+<li>計算：以交易年月分組，取每坪單價（元/坪）中位數與 P25、P75；1 年、3 年、5 年漲跌為近 12 個月中位數對比 1、3、5 年前同期 12 個月；任一期少於 10 筆不計算。</li>
+<li>限制：2026 年 7–8 月尚未申報完整，不納入；臺南中西區近 6 年無符合條件的農地成交；臺北士林、新北板橋、高雄楠梓等都市化鄉鎮樣本少，僅供參考。</li></ul>
+<h2>常見問題</h2>{''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in PFAQ)}
+<p class="note">本頁為公開資料統計，不構成投資建議；買賣前請調閱謄本、確認使用分區並實地踏勘。</p>""",
+        tldr=[f'整理 {len(P)} 個開發案所在鄉鎮近 6 年實價登錄農地成交，計算 1、3、5 年中位數漲跌。', f'5 年漲幅中位數約 {_med5:+.0f}%，但近 1 年多數鄉鎮量縮、價格整理。', '行情是鄉鎮平均，計畫範圍內與臨路土地通常高於中位數；樣本少於 10 筆不計算漲跌。'],
+        extra_ld=[{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in PFAQ]}])
 
 article('/guide/tax/', '農地稅負一張圖：土增稅、遺產贈與稅與 5 年列管', GUIDES[2][2], f"""
 <p>農地的稅負優惠，前提幾乎都是「作農業使用」並取得<b>農業用地作農業使用證明書</b>。同一塊地在持有、被徵收、領回抵價地、變更為建地四個階段，適用的規則完全不同：</p>

@@ -2,6 +2,7 @@
 """相信土地圖解：原創 SVG／HTML 資訊圖表元件。
 所有文字都寫在 SVG 的 <text>、<title>、<desc> 或 HTML 內，搜尋引擎可以讀取。"""
 from html import escape as _e
+import math
 
 e = lambda s: _e(str(s), quote=True)
 F = 'font-family="Noto Sans TC,system-ui,sans-serif"'
@@ -359,3 +360,76 @@ def ig_quadrant(pts):
     desc = '全台開發案依相信土地可行性分數（橫軸）與風險分數（縱軸，越下越高）分布：' + '；'.join(f'{n} 可行性 {x} 風險 {y}' for x, y, n, _, _ in pts)
     return frame('全台開發案：可行性 × 風險', svg(W, H, '開發案可行性與風險象限圖', desc, b),
                  '點的顏色代表開發階段（藍：開發前、橘：開發中、綠：開發後）。圖上未標名稱的點，滑過或對照下表即可查看；點選可進入各案頁面。')
+
+
+# ---------- 12. 實價登錄半年中位數走勢 ----------
+def ig_price_trend(name, halves, h, town=''):
+    """h: [[筆數, 中位數元/坪], ...] 依半年排列；筆數 < 3 的半年不畫點。"""
+    W, H, L, R_, Tp, B = 860, 360, 80, 830, 40, 250
+    pts = [(i, m, n) for i, (n, m) in enumerate(h) if n >= 3 and m > 0]
+    if len(pts) < 3:
+        return ''
+    vmax = max(m for _, m, _ in pts) * 1.15
+    vmin = 0
+    gx = lambda i: L + (R_ - L) * (i + .5) / len(halves)
+    gy = lambda v: B - (B - Tp) * (v - vmin) / (vmax - vmin)
+    step = 10 ** max(0, len(str(int(vmax / 4))) - 1)
+    tick = max(step, round(vmax / 4 / step) * step)
+    b = ''
+    v = 0
+    while v <= vmax:
+        b += f'<line x1="{L}" y1="{gy(v):.0f}" x2="{R_}" y2="{gy(v):.0f}" stroke="currentColor" stroke-opacity=".12"/>'
+        b += T(L - 8, gy(v) + 4, f'{v / 10000:.1f} 萬' if v else '0', 12, 400, 'end', op='.7')
+        v += tick
+    nmax = max(n for n, _ in h) or 1
+    for i, (n, m) in enumerate(h):
+        bh = 60 * n / nmax
+        b += f'<rect x="{gx(i) - 14:.0f}" y="{B + 70 - bh:.0f}" width="28" height="{bh:.0f}" fill="{C["gray"]}" opacity=".45"><title>{halves[i]}：{n} 筆</title></rect>'
+        b += T(gx(i), B + 88, halves[i].replace('20', '', 1), 11.5, 400, 'middle', op='.75')
+    b += T(L - 8, B + 70, '筆數', 11, 400, 'end', op='.6')
+    d = 'M' + ' L'.join(f'{gx(i):.0f} {gy(m):.0f}' for i, m, _ in pts)
+    b += f'<path d="{d}" fill="none" stroke="{C["field"]}" stroke-width="3.5" stroke-linejoin="round"/>'
+    for i, m, n in pts:
+        b += f'<circle cx="{gx(i):.0f}" cy="{gy(m):.0f}" r="5" fill="{C["rice"]}" stroke="{C["field"]}" stroke-width="2"><title>{halves[i]}：中位數 {m:,} 元/坪（{n} 筆）</title></circle>'
+    i0, m0, _ = pts[0]; i1, m1, _ = pts[-1]
+    b += T(gx(i0), gy(m0) - 12, f'{m0:,}', 12.5, 700, 'middle', C['field'])
+    b += T(gx(i1), gy(m1) - 12, f'{m1:,}', 12.5, 700, 'middle', C['field'])
+    desc = f'{name}所在{town}農地成交單價半年中位數（元/坪）：' + '；'.join(f'{halves[i]} {m:,}（{n} 筆）' for i, m, n in pts)
+    return frame(f'{town}農地成交單價走勢（半年中位數）', svg(W, H, f'{name}周邊農地行情走勢', desc, b),
+                 '線為每半年成交單價中位數，灰柱為成交筆數；筆數少於 3 筆的半年不畫點。', '內政部不動產成交案件實際資訊（實價登錄）開放資料，相信土地整理')
+
+
+# ---------- 13. 各區 5 年／3 年／1 年漲跌 ----------
+def ig_price_change(rows):
+    """rows: [(標籤, 5年%, 3年%, 1年%, 連結)]，百分比可為 None。"""
+    rh, L, M, R_ = 30, 230, 0, 830
+    W, H = 860, 70 + rh * len(rows)
+    vals = [abs(v) for r in rows for v in r[1:4] if v is not None] or [10]
+    lim = min(220, max(20, max(vals) * 1.05))
+    lim = math.ceil(lim / 20) * 20
+    zx = L + (R_ - L) * lim / (2 * lim) if False else (L + R_) / 2
+    gx = lambda v: zx + (R_ - L) / 2 * max(-lim, min(lim, v)) / lim
+    b = ''
+    for v in (-lim, -lim / 2, 0, lim / 2, lim):
+        b += f'<line x1="{gx(v):.0f}" y1="34" x2="{gx(v):.0f}" y2="{H - 10}" stroke="currentColor" stroke-opacity="{.4 if v == 0 else .1}"/>'
+        b += T(gx(v), 26, f'{v:+.0f}%' if v else '0', 12, 400, 'middle', op='.7')
+    cols = [(C['field'], '5 年'), (C['mid'], '3 年'), (C['rice'], '1 年')]
+    for k, (lab, *vs, href) in enumerate(rows):
+        y = 44 + k * rh
+        b += f'<a href="{href}">' + T(L - 10, y + 15, lab, 13, 400, 'end') + '</a>'
+        for j, v in enumerate(vs):
+            if v is None:
+                if j == 0: b += T(zx + 6, y + 15, '樣本不足', 11, 400, 'start', op='.55')
+                continue
+            x0, x1 = sorted((zx, gx(v)))
+            b += f'<rect x="{x0:.0f}" y="{y + 3 + j * 7}" width="{max(1, x1 - x0):.0f}" height="6" rx="2" fill="{cols[j][0]}"><title>{lab} {cols[j][1]}：{v:+.0f}%</title></rect>'
+        if vs[0] is not None:
+            lx = gx(vs[0]) + (6 if vs[0] >= 0 else -6)
+            an = 'start' if vs[0] >= 0 else 'end'
+            if lx > R_ - 40: lx, an = R_ - 2, 'end'
+            b += T(lx, y + (12 if an == 'start' or vs[0] < 0 else 26), f'{vs[0]:+.0f}%', 11.5, 700, an, C['field'])
+    lg = ''.join(f'<rect x="{L + 10 + i * 90}" y="{H - 2}" width="14" height="8" fill="{c}"/>' + T(L + 28 + i * 90, H + 6, t, 12) for i, (c, t) in enumerate(cols))
+    desc = '各開發案所在鄉鎮農地成交單價中位數漲跌（近 12 個月對比 1、3、5 年前同期）：' + '；'.join(f'{r[0]} 5年 {r[1]:+.0f}%' for r in rows if r[1] is not None)
+    return frame('各開發區周邊農地價格：1 年、3 年、5 年漲跌', svg(W, H + 14, '各區農地價格漲跌', desc, b + lg),
+                 '比較基準：2025/07–2026/06 對比 2024/07–2025/06（1 年）、2022/07–2023/06（3 年）、2020/07–2021/06（5 年）的成交單價中位數；任一期少於 10 筆即標示樣本不足。',
+                 '內政部實價登錄開放資料，相信土地整理')
