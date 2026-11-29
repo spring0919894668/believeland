@@ -285,3 +285,77 @@ CSS = """
 .t-prex{border-top:5px solid var(--pre)}.t-midx{border-top:5px solid var(--mid)}.t-postx{border-top:5px solid var(--post)}
 .gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gauges .igs{max-width:200px;margin:auto}
 """
+
+
+# ---------- 10. 進場時機：不確定性與價格反映曲線 ----------
+def ig_stage_curve(steps):
+    W, H, x0, x1, y0, y1 = 860, 380, 70, 830, 60, 300
+    gx = lambda i: x0 + i * (x1 - x0) / 6
+    unc = [95, 85, 70, 55, 38, 22, 12]
+    prc = [10, 18, 32, 48, 66, 82, 92]
+    gy = lambda v: y1 - (y1 - y0) * v / 100
+    b = ''
+    for a_, z_, col, lab in [(0, 1.5, C['pre'], '長線卡位'), (1.5, 4.5, C['mid'], '主要佈局窗口'), (4.5, 6, C['post'], '收成・自用')]:
+        b += f'<rect x="{gx(a_)}" y="{y0 - 34}" width="{gx(z_) - gx(a_)}" height="{y1 - y0 + 34}" fill="{col}" opacity=".08"/>'
+        b += T((gx(a_) + gx(z_)) / 2, y0 - 14, lab, 15, 900, 'middle', col)
+    path = lambda vs: 'M' + ' L'.join(f'{gx(i):.0f} {gy(v):.0f}' for i, v in enumerate(vs))
+    b += f'<path d="{path(unc)}" fill="none" stroke="{C["acc"]}" stroke-width="4" stroke-linecap="round"/>'
+    b += f'<path d="{path(prc)}" fill="none" stroke="{C["field"]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 6"/>'
+    b += T(gx(0) + 6, gy(unc[0]) - 8, '開發不確定性（撤案、延宕、範圍變動）', 13, 700, fill=C['acc'])
+    b += T(gx(6) - 6, gy(prc[6]) - 10, '價格已反映的利多', 13, 700, 'end', C['field'])
+    for i, s in enumerate(steps):
+        b += f'<line x1="{gx(i)}" y1="{y1}" x2="{gx(i)}" y2="{y1 + 6}" stroke="currentColor" stroke-opacity=".5"/>'
+        b += T(gx(i), y1 + 24, f'{i + 1}', 13, 700, 'middle') + T(gx(i), y1 + 42, s, 12, 400, 'middle', op='.75')
+    for i, lab in [(1, '都委會通過'), (2, '土徵小組通過'), (3, '徵收公告'), (4, '工程開工')]:
+        b += f'<circle cx="{gx(i)}" cy="{y1 - 8}" r="6" fill="{C["rice"]}" stroke="#1b2a12"/>'
+    b += T(x0, y1 + 70, '● 黃點為常見的分批加碼里程碑：都委會通過、土徵小組通過、徵收公告、工程開工', 12.5, 400, op='.8')
+    desc = '開發案越往後期，開發不確定性越低，但價格已反映的利多越高。步驟 1–2 屬長線卡位，步驟 2–5 是確定性提升而價格仍有空間的主要佈局窗口，步驟 6–7 屬收成與自用。常見分批加碼里程碑為都委會通過、土徵小組通過、徵收公告、工程開工。'
+    return frame('什麼時候進場？不確定性與價格的交叉', svg(W, H, '進場時機曲線', desc, b),
+                 '曲線為概念示意，用來說明取捨，不代表個別案件的實際漲幅。')
+
+
+# ---------- 11. 可行性 × 風險 象限圖 ----------
+def ig_quadrant(pts):
+    """pts: [(x 可行性, y 風險, 名稱, 顏色, 連結)]"""
+    W, H, L, R_, Tp, B = 860, 600, 70, 830, 40, 540
+    X0, X1, Y0, Y1 = 30, 100, 20, 90
+    gx = lambda v: L + (R_ - L) * (v - X0) / (X1 - X0)
+    gy = lambda v: Tp + (B - Tp) * (v - Y0) / (Y1 - Y0)
+    b = ''
+    for (qx, qy, lab, col, anc) in [(X0, Y0, '可行性待觀察・風險不高', '#999', 'tl'), (65, Y0, '可行性高・風險可控', C['post'], 'tr'),
+                                    (X0, 50, '高度不確定', C['acc'], 'bl'), (65, 50, '可行性高・價格或時程風險高', C['mid'], 'br')]:
+        x2 = 65 if qx == X0 else X1
+        y2 = 50 if qy == Y0 else Y1
+        b += f'<rect x="{gx(qx)}" y="{gy(qy)}" width="{gx(x2) - gx(qx)}" height="{gy(y2) - gy(qy)}" fill="{col}" opacity=".07"/>'
+        tx = gx(qx) + 8 if anc[1] == 'l' else gx(x2) - 8
+        ty = gy(qy) + 20 if anc[0] == 't' else gy(y2) - 10
+        b += T(tx, ty, lab, 13, 700, 'start' if anc[1] == 'l' else 'end', col)
+    b += f'<line x1="{gx(65)}" y1="{Tp}" x2="{gx(65)}" y2="{B}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>'
+    b += f'<line x1="{L}" y1="{gy(50)}" x2="{R_}" y2="{gy(50)}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>'
+    b += f'<rect x="{L}" y="{Tp}" width="{R_ - L}" height="{B - Tp}" fill="none" stroke="currentColor" stroke-opacity=".3"/>'
+    for v in range(30, 101, 10):
+        b += T(gx(v), B + 18, v, 12, 400, 'middle', op='.7')
+    for v in range(20, 91, 10):
+        b += T(L - 8, gy(v) + 4, v, 12, 400, 'end', op='.7')
+    b += T((L + R_) / 2, B + 42, '可行性分數 →（越右越可能實現）', 14, 700, 'middle')
+    b += f'<text transform="translate(22 {(Tp + B) / 2}) rotate(-90)" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">風險分數 ↓（越下越高風險）</text>'
+    # 同座標的點略為錯開
+    seen, P2 = {}, []
+    for x, y, name, col, href in pts:
+        k = (x, y); n = seen.get(k, 0); seen[k] = n + 1
+        P2.append((gx(x) + (n % 3 - 1) * 9 * (n > 0), gy(y) + (n // 3) * 9, x, y, name, col, href))
+    boxes = [(cx - 7, cy - 7, cx + 7, cy + 7) for cx, cy, *_ in P2]
+    for cx, cy, x, y, name, col, href in P2:
+        b += f'<a href="{href}"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="6" fill="{col}" stroke="#fff" stroke-width="1.5"><title>{e(name)}：可行性 {x}、風險 {y}</title></circle></a>'
+    for cx, cy, x, y, name, col, href in sorted(P2, key=lambda t: t[1]):
+        w = 11 * len(name) + 4
+        for lx, anchor in ((cx + 9, 'start'), (cx - 9, 'end')):
+            x1_, x2_ = (lx, lx + w) if anchor == 'start' else (lx - w, lx)
+            bx = (x1_, cy - 9, x2_, cy + 5)
+            if x1_ < L + 2 or x2_ > R_ - 2: continue
+            if any(not (bx[2] < o[0] or bx[0] > o[2] or bx[3] < o[1] or bx[1] > o[3]) for o in boxes if o != (cx - 7, cy - 7, cx + 7, cy + 7)):
+                continue
+            b += T(lx, cy + 4, name, 11, 400, anchor, op='.85'); boxes.append(bx); break
+    desc = '全台開發案依相信土地可行性分數（橫軸）與風險分數（縱軸，越下越高）分布：' + '；'.join(f'{n} 可行性 {x} 風險 {y}' for x, y, n, _, _ in pts)
+    return frame('全台開發案：可行性 × 風險', svg(W, H, '開發案可行性與風險象限圖', desc, b),
+                 '點的顏色代表開發階段（藍：開發前、橘：開發中、綠：開發後）。圖上未標名稱的點，滑過或對照下表即可查看；點選可進入各案頁面。')

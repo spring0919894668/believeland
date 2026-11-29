@@ -86,6 +86,63 @@ def pot(p):
             'top': dev >= 60 and base <= 50}
 
 
+ASSESS = {k: v for k, v in json.load(open(D('data/assess.json'), encoding='utf-8')).items() if not k.startswith('_')}
+LV_TXT = {5: '中央核定或主辦的國家級建設', 4: '中央審議通過或直轄市主辦的重大案', 3: '縣市主辦、已列入國土計畫或區域計畫', 2: '地方構想、草案階段', 1: '僅有構想'}
+ENV_TXT = {5: '目前未見明顯環境或法規限制', 4: '一般性限制，可依法處理', 3: '有需處理的環境、坡地或文資課題', 2: '有斷層、洪氾、環評等重大課題', 1: '重大限制，可能根本無法變更'}
+PEN_F = {0: 4, 5: 3, 10: 2, 15: 2, 20: 1, 25: 1}
+PEN_R = {0: 1, 5: 2, 10: 3, 15: 4, 20: 5, 25: 5}
+TYPE_R = {'區段徵收': (3, '範圍內只能領回 40–50% 抵價地，配地抽籤'), '產業園區': (4, '多以價購或一般徵收取得，地主不一定能保有土地'),
+          '市地重劃': (2, '所有權不移轉，扣除負擔後領回土地'), '特定區計畫': (3, '開發方式（區徵、重劃或個別變更）可能尚未確定'),
+          '新訂擴大都計': (3, '開發方式與分期常未定案'), '活化計畫': (5, '不變更周邊土地分區，土地本身沒有轉換利益')}
+
+
+def assess(p):
+    """相信土地可行性與風險評分：每項 1–5 分，加總換算 0–100。規則公開於 /guide/risk/。"""
+    a, s, pen = ASSESS[p['id']], p['step'], p['pen']
+    d, x, why = (p.get('pot') or [3, 3, ''])
+    pn = min(PEN_F, key=lambda k: abs(k - pen))
+    t = TYPE_R.get(p['type'], (3, ''))
+    F = [('法定程序進度', [1, 2, 3, 3, 4, 5, 5][s], f'目前第 {s + 1}/7 步「{STEPS[s]}」'),
+         ('政策層級', a['lv'], LV_TXT[a['lv']]),
+         ('地主與社會共識', PEN_F[pn], '未見公開反對或訴訟' if pen == 0 else '有公開爭議、陳情或地主意願不足'),
+         ('環境與法規限制', a['env'], ENV_TXT[a['env']]),
+         ('產業與人口動能', d, why or '—')]
+    Rk = [('時程不確定', min(5, [5, 5, 4, 3, 2, 1, 1][s] + (1 if pen >= 15 else 0)), '越早期、爭議越大，越難預估完成時間'),
+          ('價格已反映', x, '周邊地價與區域價格帶高低'),
+          ('範圍內分配風險', 1 if s == 6 else t[0], '已完成配地，買的是建地本身' if s == 6 else t[1]),
+          ('爭議與訴訟', PEN_R[pn], '未見公開爭議' if pen == 0 else '爭議程度越高，越可能延宕或縮減範圍'),
+          ('市場承接', a['liq'], '區域買方與去化速度')]
+    f = round(sum(v for _, v, _ in F) / 25 * 100)
+    r = round(sum(v for _, v, _ in Rk) / 25 * 100)
+    if s >= 5 and f >= 65: q = ('已開發・利多多已反映', 'post')
+    elif f >= 65 and r <= 50: q = ('可行性高・風險可控', 'post')
+    elif f >= 65: q = ('可行性高・價格或時程風險高', 'mid')
+    elif r <= 50: q = ('可行性待觀察・風險不高', 'pre')
+    else: q = ('高度不確定', 'acc')
+    if s <= 1: tip = '屬長線卡位：資金需能放 8–15 年、可承受撤案或範圍調整，宜以小比例、範圍外 1–3 公里的外溢圈為主。'
+    elif s <= 4: tip = '進入主要佈局窗口：可依都委會、土徵小組、徵收公告、開工等里程碑分批進場，留意抵價地配回位置。'
+    else: tip = '已開發完成：利多大多已反映，適合自用、收租或買外溢圈農地，短線價差空間有限。'
+    if p['type'] == '活化計畫': tip = '非土地變更型計畫，周邊農地不會因此轉為建地，不建議以開發題材投資。'
+    return {'F': F, 'R': Rk, 'f': f, 'r': r, 'q': q, 'tip': tip, 'note': a['note']}
+
+
+def score_card(p, full=True):
+    A = assess(p)
+    bar = lambda v, col: f'<span class="sbar"><i style="width:{v * 20}%;background:{col}"></i></span>'
+    rows = lambda L, col: ''.join(f'<tr><td>{e(n)}</td><td class="n">{v}</td><td>{bar(v, col)}</td><td class="small muted">{e(t)}</td></tr>' for n, v, t in L)
+    head = (f'<div class="sc-top"><div><span class="small muted">可行性</span><b style="color:var(--post)">{A["f"]}</b></div>'
+            f'<div><span class="small muted">風險</span><b style="color:var(--acc)">{A["r"]}</b></div>'
+            f'<div class="sc-q t-{A["q"][1]}">{e(A["q"][0])}</div></div>')
+    if not full:
+        return f'<div class="scard">{head}<p class="small" style="margin:8px 0 0">{e(A["tip"])}</p><p class="note">評分方法見<a href="/guide/risk/">農地開發潛力評估</a></p></div>'
+    return (f'<section class="scard" id="assess"><h2 style="margin-top:0">可行性與風險評估</h2>{head}'
+            f'<p><b>評分依據：</b>{e(A["note"])}。</p>'
+            f'<div class="scroll"><table class="sct"><thead><tr><th>可行性子項</th><th>分數</th><th></th><th>依據</th></tr></thead><tbody>{rows(A["F"], "var(--post)")}</tbody></table></div>'
+            f'<div class="scroll"><table class="sct"><thead><tr><th>風險子項（越高越危險）</th><th>分數</th><th></th><th>依據</th></tr></thead><tbody>{rows(A["R"], "var(--acc)")}</tbody></table></div>'
+            f'<p><b>進場建議：</b>{e(A["tip"])}</p>'
+            f'<p class="note">每項 1–5 分，加總換算 0–100。規則全部公開於<a href="/guide/risk/">農地開發潛力評估指南</a>；分數依公開資料判斷，不是投資建議，請搭配實價登錄、謄本與現勘。</p></section>')
+
+
 def plan_radius(p):
     m = re.search(r'([\d,\.]+)\s*公頃', p.get('area', ''))
     if not m: return 800, False
@@ -135,7 +192,7 @@ EXTRA_CSS += IG.CSS + '''
 .related{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}.related h2{font-size:22px}
 .ctab{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--field);color:var(--fieldInk);border-radius:16px;padding:18px 22px;margin-top:28px}.ctab h3{margin:0}.ctab p{margin:4px 0 0;opacity:.85}
 .gcard{display:grid;grid-template-columns:48px 1fr;gap:4px 14px;align-items:start}.gcard .gi{grid-row:span 2;width:48px;height:48px;border-radius:14px;background:var(--field);display:grid;place-items:center}.gcard h3{margin:0}
-.cols>div>h2{margin-top:28px}.locator{max-width:340px;margin:0}.rangefig img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;border:1px solid var(--line)}.ucard{display:flex;flex-direction:column;gap:8px}.ucard h3{margin:2px 0 0}.ucard>.tag{align-self:flex-start}.ucard .who{border-top:1px dashed var(--line);padding-top:8px;font-size:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs a{flex:1 1 220px;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}.tabs a.on{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}.tabs b{display:block;font-size:17px}.fsec{grid-column:1/-1;font-size:16px;font-weight:900;margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}.colhead{grid-template-columns:minmax(0,1fr) 340px}@media(max-width:860px){.colhead{grid-template-columns:minmax(0,1fr)}}
+.cols>div>h2{margin-top:28px}.locator{max-width:340px;margin:0}.ev7 li{grid-template-columns:44px 1fr;align-items:start}.ev7 .small{display:block;margin-top:4px}.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}.sc-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sc-top>div b{display:block;font-size:34px;font-weight:900;line-height:1}.sc-q{padding:6px 12px;border-radius:999px;font-weight:700;color:#fff;font-size:14px}.t-post{background:var(--post)}.t-mid{background:var(--mid)}.t-pre{background:var(--pre)}.t-acc{background:var(--acc)}.sct td{vertical-align:middle}@media(max-width:640px){.sct td:nth-child(3),.sct th:nth-child(3){display:none}.sct td:first-child{white-space:nowrap}}.sbar{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--line)}.sbar i{display:block;height:100%;border-radius:4px}.rangefig img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;border:1px solid var(--line)}.ucard{display:flex;flex-direction:column;gap:8px}.ucard h3{margin:2px 0 0}.ucard>.tag{align-self:flex-start}.ucard .who{border-top:1px dashed var(--line);padding-top:8px;font-size:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs a{flex:1 1 220px;text-decoration:none;border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}.tabs a.on{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}.tabs b{display:block;font-size:17px}.fsec{grid-column:1/-1;font-size:16px;font-weight:900;margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}.colhead{grid-template-columns:minmax(0,1fr) 340px}@media(max-width:860px){.colhead{grid-template-columns:minmax(0,1fr)}}
 '''
 GSC = (f'<meta name="google-site-verification" content="{e(CFG["gsc_verify"])}">\n' if CFG.get('gsc_verify') else '') + (f'<meta name="msvalidate.01" content="{e(CFG["bing_verify"])}">\n' if CFG.get('bing_verify') else '')
 NAV = [('/', '全台動態儀表板'), ('/projects/', '開發案總覽'), ('/column/', '相信土地專欄'), ('/listings/', '在售農地'), ('/guide/', '投資指南'), ('/submit/', '我要刊登')]
@@ -245,7 +302,7 @@ def related(items, title='延伸閱讀'):
     return f'<nav class="related" aria-label="{e(title)}"><h2>{e(title)}</h2><div class="pgrid">' + ''.join(f'<a class="pcard" href="{h}"><h3>{e(t)}</h3><p class="small muted" style="margin:0">{e(s)}</p></a>' for h, t, s in items) + '</div></nav>'
 
 
-GUIDE_IC = {'/guide/expropriation/': 'grid', '/guide/risk/': 'shield', '/guide/tax/': 'coin', '/guide/family-office/': 'people'}
+GUIDE_IC = {'/guide/expropriation/': 'grid', '/guide/risk/': 'scale', '/guide/tax/': 'coin', '/guide/family-office/': 'people'}
 
 
 # ---------- 台灣地圖（SVG） ----------
@@ -476,7 +533,7 @@ ranked_news = sorted(((p, it) for p in P for it in news_of(p['id'])), key=lambda
 
 # ===== 首頁 =====
 GUIDES_HOME = [('/guide/expropriation/', '區段徵收七步驟與三種開發方式', '一塊地最後變成什麼？用 100 格方塊看懂領回比例。'),
-               ('/guide/risk/', '範圍內還是外溢圈？', '六個風險面向與外溢圈示意，找出低基期、高發展性的地。'),
+               ('/guide/risk/', '開發潛力怎麼評估？', '7 個要點、進場時機，45 案可行性與風險分數一次看。'),
                ('/guide/tax/', '農地稅負一張圖', '持有、徵收、抵價地、建地四階段的稅負與 5 年列管。'),
                ('/guide/family-office/', '家族傳承怎麼配置農地', '給代書、會計師與家辦的三層配置與傳承順序。')]
 rows = ''
@@ -581,7 +638,7 @@ for c in COUNTIES:
             + chart_scatter(P, f'{c}開發案價格基期與發展性', f'圖：{c}開發案（深色、標名稱）在全台價格基期與發展性矩陣中的位置。', focus=[p['id'] for p in cp])
             + '</div>'
             + cta(f'想在{c}找有開發潛力的農地？', '告訴我們預算與需求，或委託刊登您的農地。', f'/submit/?county={quote(c)}')
-            + related([(f'/column/{p["id"]}/', COL[p['id']]['t'], p['name']) for p in cp if p['id'] in COL][:3] + [('/guide/risk/', '範圍內還是外溢圈？', '投資風險六面向')], f'{c}相關專欄與指南')
+            + related([(f'/column/{p["id"]}/', COL[p['id']]['t'], p['name']) for p in cp if p['id'] in COL][:3] + [('/guide/risk/', '開發潛力評估指南', '7 要點・進場時機・可行性風險評分')], f'{c}相關專欄與指南')
             + '</div></section>')
     write(f'/county/{CSLUG[c]}/', page(f'/county/{CSLUG[c]}/', f'{c}區段徵收與農地開發案進度（{len(cp)} 案）｜{BRAND}',
                                       f'{c}{len(cp)}個區段徵收、特定區與產業園區開發案的最新進度、階段與報導：{names}。附七步驟進度圖、基期與發展性圖表。', body, [cld], active='/projects/', og=og('county-' + CSLUG[c], f'{c}農地開發案', f'{len(cp)} 案・開發前 {cnt["pre"]}・開發中 {cnt["mid"]}・開發後 {cnt["post"]}')), prio='0.8')
@@ -625,6 +682,7 @@ for p in P:
 {col_link}
 <h2>重點事實</h2><ul class="facts">{''.join(f'<li>{e(f)}</li>' for f in p['facts'])}</ul>
 {f'<div class="risk"><b>風險提示：</b>{e(p["risk"])}</div>' if p.get('risk') else ''}
+{score_card(p)}
 <h2>政府出處</h2>{gov_html}
 <h2>相關新聞</h2>{news_html(n)}
 <p class="note">新聞每月 1 日自動更新；新聞來源：<a href="{e(safe_url(p['src']))}" target="_blank" rel="nofollow noopener noreferrer">{e(p['srcN'])}</a></p>
@@ -642,7 +700,7 @@ for p in P:
 <li><a href="https://luz.tcd.gov.tw/web/" target="_blank" rel="noopener">全國土地使用分區資料查詢系統</a>（內政部國土管理署）</li>
 <li><a href="https://maps.nlsc.gov.tw/" target="_blank" rel="noopener">國土測繪圖資服務雲</a>（內政部國土測繪中心）</li>
 <li><a href="https://nsp.tcd.gov.tw/tcdgis/" target="_blank" rel="noopener">國土規劃地理資訊圖台</a>：國土功能分區與環境敏感地區</li></ul></div></div>
-{related(([(f'/column/{p["id"]}/', COL[p['id']]['t'], '相信土地專欄')] if p['id'] in COL else []) + [('/guide/expropriation/', '區段徵收七步驟與三種開發方式', '圖解領回比例'), ('/guide/risk/', '範圍內還是外溢圈？', '投資風險六面向')])}
+{related(([(f'/column/{p["id"]}/', COL[p['id']]['t'], '相信土地專欄')] if p['id'] in COL else []) + [('/guide/expropriation/', '區段徵收七步驟與三種開發方式', '圖解領回比例'), ('/guide/risk/', '開發潛力評估指南', '7 要點・進場時機・可行性風險評分')])}
 </div></section>"""
     desc = f'{p["name"]}（{p["county"]}{p["town"]}）最新進度：{STEPS[p["step"]]}。{p["facts"][0]}。附每月相關新聞、風險提示與周邊農地投資觀點。'
     ld = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': p['name'], 'description': desc, 'url': f'{SITE}/project/{p["id"]}/',
@@ -682,7 +740,7 @@ def column_page(p, c):
     body = f"""<section class="band"><div class="wrap article">
 {hero(cb, f'{tag(p)} 相信土地專欄・{e(p["county"])}{e(p["town"])}・資料更新 {e(upd)}', c['t'], c['d'])}
 <div class="tldr"><b>重點摘要</b><ul>{''.join(f'<li>{e(x)}</li>' for x in c['k'])}</ul></div>
-<div class="cols colhead"><div>{tbl}</div>{loc}</div>
+<div class="cols colhead"><div>{tbl}{score_card(p, False)}</div>{loc}</div>
 {range_fig(p, compact=True)}
 {secs}
 <h2>給從業人員的評估清單</h2><ol>{pro}</ol>
@@ -728,7 +786,7 @@ write('/column/', page('/column/', f'相信土地專欄：全台區段徵收與�
 
 # ===== 投資指南 =====
 GUIDES = [('/guide/expropriation/', '區段徵收、市地重劃、農地重劃差在哪？', '一次看懂三種土地開發方式的法源、領回比例、增值空間與風險，以及區段徵收的七個步驟。'),
-          ('/guide/risk/', '農地投資風險評估與長期佈局策略', '六個面向評估開發題材農地的風險，用外溢圈圖解範圍內外差異，並依低基期、高發展性排序全台優先佈局的開發案。'),
+          ('/guide/risk/', '農地開發潛力評估：7 個要點、進場時機與 45 案可行性風險評分', '怎麼判斷農地開發潛力？該在哪個階段投入？用公開的 10 項計分規則，替全台開發案評估可行性與風險。'),
           ('/guide/tax/', '農地稅負一張圖：土增稅、遺產贈與稅與 5 年列管', '持有、被徵收、領回抵價地、變更為建地四個階段的稅負，以及遺贈稅級距與 5 年列管圖解。'),
           ('/guide/family-office/', '家族辦公室與資產傳承：高資產客戶的農地長期佈局', '寫給代書、會計師、財務顧問與家族辦公室：農地在傳承配置中的角色、持有結構、稅負時間軸、贈與與繼承順序，以及 2026 年特留分修法後的遺囑安排。')]
 cb, cld = crumbs([('首頁', '/'), ('投資指南', None)])
@@ -771,29 +829,73 @@ article('/guide/expropriation/', '區段徵收、市地重劃、農地重劃差�
 <p class="note">比例數字為法規原則，實際以內政部核定與各案公告為準。</p>""", tldr=['區段徵收會把農地變更為建地，地主領回 40–50% 抵價地，增值空間最大、期程最長。', '市地重劃不移轉所有權，扣除負擔後領回建築用地；農地重劃仍是農地。', '每個開發案都用同一張七步驟圖標示進度，越後面價格越已反映。'], extra_ld=
         [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}])
 
-RISKS = [('開發確定性', '計畫會不會真的做？', ['是否已通過都委會、內政部土徵小組（公益性與必要性）', '環評是否通過、有無被退回或要求補正', '地主同意比例（常見門檻：回收 6 成、同意 7 成）', '是否有行政訴訟或自救會抗爭'], '二林精機園區環評 12 年仍「補正後再審」；台中大里夏田地主同意約 56%，未達門檻。'),
-         ('期程與資金', '要等多久、撐不撐得住？', ['從都市計畫擬定到配地，常見 8–15 年', '計算資金成本：利息或機會成本 × 年數', '避免用短期貸款買長期題材', '預留期程延宕 3–5 年的緩衝'], '桃園航空城拆遷期限一路從 2024 年延到 2026 年底。'),
-         ('範圍與分配', '地在範圍內還是外？能配回什麼？', ['以都市計畫圖套繪地籍，確認是否在範圍線內', '範圍內：抵價地 40–50%，配地位置抽籤，可能要補差額地價', '範圍外：無徵收風險，但要確認外溢路網會不會接過來', '留意是否被劃為公設、滯洪池或斷層帶'], '高雄大社案把旗山斷層錯動帶規劃為綠帶與道路。'),
-         ('產權與法規', '能不能順利交易、變更？', ['謄本：單獨所有或持分、有無抵押、限制登記', '使用分區：特定農業區最難變更', '國土功能分區（農 1～農 5、城 2-3）劃設結果', '現況違規（鐵皮、填土）會讓農業使用證明申請不過'], '持分農地流動性與貸款條件都明顯較差。'),
-         ('價格與基期', '利多是不是已經漲完了？', ['比較周邊農地實價與未來建地行情的差距', '留意選址公布後的急漲', '參考已開發區的標售底價與流標情況', '算出損益兩平的建地單價'], '宜蘭高鐵特定區農地選址後從每坪約 2 萬喊到 7–10 萬；彰化高鐵特區產專區底價 14.2 萬後連續流標。'),
-         ('流動性與融資', '想賣時賣不賣得掉？', ['農地貸款成數較低', '大面積總價高，買方族群少', '無臨路、畸零地轉手困難', '先想好接手的人是誰'], '總價上億的土地，買方多半只剩開發商或法人。')]
+RISKS = [('開發確定性', '計畫會不會真的做？'), ('期程與資金', '要等多久、撐不撐得住？'), ('範圍與分配', '地在範圍內還是外？'),
+         ('產權與法規', '能不能順利交易、變更？'), ('價格與基期', '利多是不是已經漲完了？'), ('流動性與融資', '想賣時賣不賣得掉？')]
 rank = sorted(P, key=lambda p: pot(p)['pri'], reverse=True)
-article('/guide/risk/', '農地投資風險評估與長期佈局策略', GUIDES[1][2], f"""
-<h2>六個面向評估投資風險</h2>{IG.ig_risk6(RISKS)}<div class="grid2">{''.join(f'<div class="card risk-card"><h3>{i + 1}. {t}</h3><p class="muted" style="margin:0">{q}</p><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul><div class="ex"><b>案例：</b>{ex}</div></div>' for i, (t, q, l, ex) in enumerate(RISKS))}</div>
-<h2>低基期 × 高發展性排行</h2>
-{chart_hbar([(re.sub(r'（.*?）', '', p['name'])[:11], pot(p)['pri'], SC[stage_of(p['step'])], f"/project/{p['id']}/") for p in rank[:10]], '佈局優先分數前 10 名開發案', '；'.join(f"{p['name']} {pot(p)['pri']} 分" for p in rank[:10]), '圖：佈局優先分數前 10 名（發展性 60%＋低基期 40%），顏色代表開發階段。', ' 分', w=560, lab=190)}
-<p>排序分數＝發展性 60%＋低基期 40%。發展性＝帶動力道（產業、交通、人口）＋開發確定性－風險扣分；價格基期＝區域價格帶＋進度（越後期價格越已反映）。等級為平台初步判斷，請以實價登錄校正。</p>
-<div class="scroll"><table class="stack"><thead><tr><th>排名</th><th>開發案</th><th>發展性</th><th>基期</th><th>優先分數</th><th>判斷依據</th></tr></thead><tbody>
-{''.join(f'<tr><td class="n">{i + 1}</td><td><a href="/project/{p["id"]}/">{e(p["name"])}</a>{"<span class=newtag>優先</span>" if pot(p)["top"] else ""}<br><span class="small muted">{e(p["county"])}・{STAGE[stage_of(p["step"])]}</span></td><td class="n">{pot(p)["dev"]}</td><td class="n">{pot(p)["base"]}</td><td class="n"><b>{pot(p)["pri"]}</b></td><td>{e(pot(p)["why"])}</td></tr>' for i, p in enumerate(rank))}
+EVAL7 = [('shield', '政策層級與法定依據', '誰主辦、誰核定？行政院核定的國家級建設，撤案機率遠低於地方構想。', '查計畫書審核摘要表的「擬定機關」、行政院或內政部核定函'),
+         ('clock', '法定程序進度', '走到七步驟的哪一步？都委會、土徵小組、徵收公告，每過一關確定性就提高一級。', '查內政部都委會、區委會會議紀錄與縣市政府公告'),
+         ('people', '地主與社會共識', '產業園區常設「回收率 6 成、同意率 7 成」門檻；自救會、訴訟會讓期程拉長數年。', '查地主意願調查結果、陳情與判決'),
+         ('drop', '環境與法規限制', '斷層、洪氾、地層下陷、文化景觀、環評卡關，都可能讓範圍縮減或根本無法變更。', '查環評書件、地質敏感區、淹水潛勢圖'),
+         ('city', '產業與人口動能', '有科學園區、高鐵、捷運或大型廠商進駐的案子，需求才撐得住開發後的地價。', '查招商進度、廠商投資意願書、人口趨勢'),
+         ('tag', '價格基期', '選址消息出來後的急漲，常把十年後的利多提前用完。', '比較實價登錄：周邊農地成交價與已開發區建地標售價的差距'),
+         ('map', '範圍內外與分配方式', '範圍內區段徵收只領回 40–50%；範圍外 1–3 公里保有全部面積。', '用計畫範圍圖套段籍圖，逐筆確認地號位置')]
+_A = {p['id']: assess(p) for p in P}
+_sorted = sorted(P, key=lambda p: (_A[p['id']]['f'] - _A[p['id']]['r']), reverse=True)
+EV_FAQ = [('農地開發潛力怎麼判斷？', '看七件事：政策層級、法定程序進度、地主共識、環境限制、產業動能、價格基期、範圍內外。前四項決定「會不會做成」，後三項決定「現在買還划不划算」。'),
+          ('什麼階段投入最好？', '步驟 2–5（公益性審議到工程施作）通常是確定性提升、價格仍有空間的主要窗口；步驟 1 以前屬長線卡位，要能承受撤案；步驟 6 以後利多多已反映，適合自用或收租。'),
+          ('可行性分數高就一定賺嗎？', '不一定。可行性高代表比較可能實現，但若風險分數同樣高（例如價格已漲、爭議多），報酬可能被時間與價格吃掉。要同時看兩個分數。'),
+          ('相信土地的分數怎麼算？', '每案 10 個子項、每項 1–5 分：程序進度、價格基期、範圍分配、時程與爭議由公開資料自動換算；政策層級、環境限制與市場承接由相信土地依公開文件人工判定，並在各案頁面寫出依據。'),
+          ('買範圍內還是範圍外？', '範圍內會被區段徵收，只能領回 40–50% 抵價地且位置抽籤，但分區直接變成建地；範圍外 1–3 公里保有全部面積、仍是農地，靠外溢效果增值。資金長、想要確定變建地選範圍內；重視彈性與持有成本選範圍外。')]
+article('/guide/risk/', '農地開發潛力評估：7 個要點、進場時機與 45 案可行性風險評分', GUIDES[1][2], f"""
+<p>這份指南把相信土地評估開發題材農地的方法完整公開：用同一套 7 個要點、同一套計分規則，替全台 {len(P)} 個開發案打出「可行性」與「風險」兩個分數。目的不是告訴你買哪一塊，而是讓每個判斷都有依據、可以被檢查。</p>
+<h2>一、判斷開發潛力的 7 個要點</h2>
+<ul class="rq ev7">{''.join(f'<li><span class="rq-i">{IG.icon_svg(ic, 26, "#fff")}</span><b>{i + 1}. {e(t)}</b><span class="small">{e(d)}<br><span class="muted">怎麼查：{e(h)}</span></span></li>' for i, (ic, t, d, h) in enumerate(EVAL7))}</ul>
+<p>前 4 項回答「<b>這個計畫會不會做成</b>」，後 3 項回答「<b>現在用這個價格買，還划不划算</b>」。兩組問題要分開看：很多案子會做成，但價格早已反映。</p>
+<h2>二、該在哪個階段投入？</h2>
+{IG.ig_stage_curve(STEPS)}
+<div class="scroll"><table><thead><tr><th>階段</th><th>七步驟</th><th>適合誰</th><th>做法</th><th>主要風險</th></tr></thead><tbody>
+<tr><td><span class="tag t-pre">長線卡位</span></td><td>1 都市計畫、2 公益性審議前</td><td>資金可放 10 年以上、能承受撤案的家族或長線資金</td><td>小比例布局範圍外 1–3 公里農地，維持農用壓低持有成本</td><td>撤案、範圍調整、時程無限延後</td></tr>
+<tr><td><span class="tag t-mid">主要窗口</span></td><td>2 審議通過～5 工程施作</td><td>有 5–8 年耐心、想兼顧確定性與報酬的投資人</td><td>依里程碑分批進場；範圍內留意抵價地配回位置，範圍外挑臨路方整</td><td>配地位置不理想、工程延宕、價格逐段反映</td></tr>
+<tr><td><span class="tag t-post">收成・自用</span></td><td>6 配地標售、7 發展成熟</td><td>自用、收租、穩健型資金</td><td>直接買建地或標售土地，或往外圈找下一輪外溢</td><td>買在高點、去化速度不如預期</td></tr></tbody></table></div>
+<h2>三、可行性與風險怎麼計分</h2>
+<p>每個開發案 10 個子項，每項 1–5 分。可行性 5 項加總換算 0–100（越高越可能實現）；風險 5 項加總換算 0–100（越高越危險）。</p>
+<div class="scroll"><table><thead><tr><th>類別</th><th>子項</th><th>計分規則</th><th>資料來源</th></tr></thead><tbody>
+<tr><td rowspan="5">可行性</td><td>法定程序進度</td><td>七步驟第 1 步 1 分，第 2 步 2 分，第 3–4 步 3 分，第 5 步 4 分，第 6–7 步 5 分</td><td>自動・都委會與政府公告</td></tr>
+<tr><td>政策層級</td><td>{'；'.join(f'{k} 分：{v}' for k, v in LV_TXT.items())}</td><td>人工・計畫書與核定函</td></tr>
+<tr><td>地主與社會共識</td><td>未見公開爭議 4 分；有陳情或意願不足 2–3 分；自救會、訴訟、強烈反對 1 分</td><td>自動・新聞與意願調查</td></tr>
+<tr><td>環境與法規限制</td><td>{'；'.join(f'{k} 分：{v}' for k, v in ENV_TXT.items())}</td><td>人工・環評與敏感區圖資</td></tr>
+<tr><td>產業與人口動能</td><td>帶動力道 1–5 分（科學園區、高鐵、捷運、大型廠商進駐越強越高）</td><td>人工・招商與交通計畫</td></tr>
+<tr><td rowspan="5">風險</td><td>時程不確定</td><td>第 1–2 步 5 分，逐步遞減至第 6–7 步 1 分；爭議高再加 1 分</td><td>自動</td></tr>
+<tr><td>價格已反映</td><td>區域價格帶 1–5 分（都會區、已急漲地區越高）</td><td>人工・實價登錄</td></tr>
+<tr><td>範圍內分配風險</td><td>市地重劃 2、區段徵收 3、產業園區 4、活化計畫 5；已完成配地 1</td><td>自動・開發方式</td></tr>
+<tr><td>爭議與訴訟</td><td>依公開爭議程度 1–5 分</td><td>自動・新聞與判決</td></tr>
+<tr><td>市場承接</td><td>區域買方規模與去化速度 1–5 分（流標、去化慢越高）</td><td>人工・標售結果</td></tr></tbody></table></div>
+<p>象限判斷：已進入配地標售或發展成熟的案子標為「已開發・利多多已反映」；其餘可行性 65 以上且風險 50 以下為「可行性高・風險可控」；可行性高但風險也高為「價格或時程風險高」；可行性未達 65 而風險低為「待觀察」；兩者皆不利為「高度不確定」。</p>
+<h2>四、全台 {len(P)} 案評分總覽</h2>
+{IG.ig_quadrant([(_A[p['id']]['f'], _A[p['id']]['r'], re.sub(r'（.*?）', '', p['name'])[:8], SC[stage_of(p['step'])], f"/project/{p['id']}/#assess") for p in P])}
+<div class="scroll"><table class="stack"><thead><tr><th>開發案</th><th>階段</th><th>可行性</th><th>風險</th><th>判斷</th><th>主要依據</th></tr></thead><tbody>
+{''.join(f'<tr><td><a href="/project/{p["id"]}/#assess">{e(p["name"])}</a><br><span class="small muted">{e(p["county"])}・{e(p["type"])}</span></td><td>{tag(p)}</td><td class="n">{_A[p["id"]]["f"]}</td><td class="n">{_A[p["id"]]["r"]}</td><td><span class="sc-q t-{_A[p["id"]]["q"][1]}" style="font-size:12px">{e(_A[p["id"]]["q"][0])}</span></td><td class="small">{e(_A[p["id"]]["note"])}</td></tr>' for p in _sorted)}
 </tbody></table></div>
-<h2>長期佈局的六個做法</h2>
-<h3>1. 選「早期＋強動能」</h3><p>開發前、但背後有科學園區、高鐵或國家重大建設撐腰的案子，增值空間最大。</p>
-<h3>2. 範圍外 1–3 公里卡位</h3><p>範圍內的地只能領回 4–5 成抵價地；範圍外的外溢圈保留全部持分，又能吃到道路與人口紅利。</p>{IG.ig_ring()}
-<h3>3. 挑容易變更的地</h3><p>都市計畫農業區、一般農業區優先，特定農業區最難變更；單獨所有、臨 6 米以上道路、方整的地最好賣。</p>
-<h3>4. 分批進場</h3><p>依開發里程碑分段加碼：都委會通過、土徵小組通過、徵收公告、工程開工。</p>
-<h3>5. 用農業使用壓低持有成本</h3><p>持續作農業使用可適用田賦停徵、移轉免土增稅等優惠；資金以自有為主。</p>
-<h3>6. 先想好出場點</h3><p>徵收公告前後、公共工程完工、配地後建地行情確立，是三個常見出場點。</p>
-<p class="note">以上為一般性分析架構，非投資建議。全台開發案的基期與發展性矩陣，請見<a href="/">首頁儀表板</a>。</p>""", tldr=['先看六件事：開發確定性、期程資金、範圍分配、產權法規、價格基期、流動性。', '範圍外 1–3 公里的外溢圈，保有全部面積又能分享路網與人口紅利。', '佈局優先分數＝發展性 60%＋低基期 40%，排行每月隨新聞更新。'])
+<p class="small muted">排序依「可行性－風險」由高到低。點開發案名稱可看 10 個子項的分數與依據。</p>
+<h2>五、範圍內還是範圍外？</h2>
+<p>同一個開發案，範圍內外的投資邏輯完全不同。範圍內確定變建地但只領回 4–5 成；範圍外保有全部面積、仍可享農用稅負優惠，靠道路與人口外溢增值。</p>{IG.ig_ring()}
+<h2>六、六個面向的實地查核</h2>{IG.ig_risk6(RISKS)}
+<ol>
+<li><b>查範圍：</b>用計畫範圍圖與段籍圖確認地號在範圍內、外、還是邊界。各案頁面已附官方範圍圖或計畫書連結。</li>
+<li><b>查程序：</b>找出最新一次都委會、區委會或土徵小組紀錄，確認卡在哪一關、要補什麼。</li>
+<li><b>查行情：</b>實價登錄比較周邊農地成交價、已開發區建地標售底價與流標紀錄。</li>
+<li><b>查產權：</b>謄本看單獨或持分、抵押、限制登記；使用分區看是否為特定農業區。</li>
+<li><b>現勘：</b>臨路寬度、排水、鐵皮違建、填土，這些會影響農用證明與未來配地。</li>
+<li><b>算資金：</b>持有年數 × 資金成本，再加上可能的延宕年數，確認撐得住。</li></ol>
+<h2>七、常見話術與陷阱</h2>
+<ul><li>「<b>已經核定了</b>」：核定的是哪一層？區域計畫指認、都市計畫草案、還是土徵小組通過，差距可能是十年。</li>
+<li>「<b>一定會變建地</b>」：範圍外的地不會因計畫變更分區；範圍內也只領回 40–50%。</li>
+<li>「<b>附近已經漲了一倍</b>」：漲的通常是開價，請用實價登錄成交價比較。</li>
+<li>「<b>產業園區旁邊穩賺</b>」：地主同意率未達門檻的園區，可能多年原地踏步。</li></ul>
+<h2>常見問題</h2>{''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in EV_FAQ)}
+<p class="note">本評估依公開資料整理，分數會隨審議進度與新聞每月更新；不構成投資建議。實際交易請查謄本、實價登錄並現勘，必要時洽地政士與估價師。</p>""",
+        [{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in EV_FAQ]}],
+        tldr=['7 個要點：政策層級、法定程序、地主共識、環境限制、產業動能、價格基期、範圍內外。', '主要佈局窗口在七步驟的第 2–5 步：確定性提升、價格仍有空間；第 1 步以前是長線卡位。', f'每案 10 個子項計分，全台 {len(P)} 案的可行性與風險分數、依據全部公開。'])
 
 article('/guide/tax/', '農地稅負一張圖：土增稅、遺產贈與稅與 5 年列管', GUIDES[2][2], f"""
 <p>農地的稅負優惠，前提幾乎都是「作農業使用」並取得<b>農業用地作農業使用證明書</b>。同一塊地在持有、被徵收、領回抵價地、變更為建地四個階段，適用的規則完全不同：</p>
